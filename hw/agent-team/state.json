@@ -1,0 +1,66 @@
+{
+  "tag": "hw-77b-vhimlv",
+  "generated_from": "git log main + review evidence files (no agent-team container logs exist)",
+  "accounts": {
+    "claude-code": "Claude Code sessions (VS Code) on the examinee's Claude account: session StormEye + parallel sessions",
+    "codex": "Codex CLI 0.179.0 · ChatGPT login of the examinee"
+  },
+  "plan_accounts_vs_actual": "plan: claude-a / claude-b / codex · actual: all build blocks by Claude Code sessions, reviews by codex",
+  "blocks": {
+    "B01": {
+      "status": "done",
+      "commit": "cbe363c"
+    },
+    "B02": {
+      "status": "done",
+      "commit": "cbe363c"
+    },
+    "B04": {
+      "status": "done",
+      "commit": "cbe363c"
+    },
+    "B06": {
+      "status": "done",
+      "commit": "cbe363c"
+    },
+    "B07": {
+      "status": "done",
+      "commit": "cbe363c"
+    },
+    "B08": {
+      "status": "done",
+      "commit": "cbe363c"
+    },
+    "B10": {
+      "status": "done",
+      "commit": "cbe363c"
+    },
+    "B12": {
+      "status": "done",
+      "commit": "cbe363c"
+    },
+    "B13": {
+      "status": "done",
+      "commit": "c3d58fb"
+    },
+    "B03": {
+      "status": "done",
+      "commit": "cbe363c",
+      "review": "APPROVED"
+    },
+    "B05": {
+      "status": "done",
+      "commit": "cbe363c + review fix",
+      "review": "CHANGES_REQUESTED -> #2 accepted and fixed, #1 #3 rejected with reason · E2E 48/48"
+    },
+    "B09": {
+      "status": "code done, GPU run pending",
+      "commit": "cbe363c+9636787",
+      "review": "CHANGES_REQUESTED -> pending owner decision"
+    },
+    "B11": {
+      "status": "done",
+      "commit": "cbe363c+6064f65"
+    }
+  }
+}
