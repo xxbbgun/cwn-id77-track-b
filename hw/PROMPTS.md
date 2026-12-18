@@ -32,12 +32,36 @@ NFR ≥ 6 ข้อที่มี SLO (ttft p95 ≤ 2,000 ms · speed p5 ≥ 15
 วาด DAG และ Gantt จาก blocks.json · ระบุบล็อกที่เสี่ยงที่สุดและ What-if (บัญชีหนึ่งโควตาหมด)
 ```
 
-## B3 · Build (agent-team)
+## B3 · Build (Claude Code · ไม่ได้รัน agent-team ใน container)
+
+ตามจริง: ไม่ได้รัน agent-team ใน container multi-account · ผู้สอบสั่ง Claude Code session เดียวให้เขียนทุกบล็อกตาม `blocks.json` และอนุมัติแผนนี้ไว้ก่อนเริ่ม ([agent-team/board.md](agent-team/board.md))
 
 ```text
-<ใส่คำสั่ง agent-team ที่ใช้จริงใน container หลังรัน>
+(ผู้สอบ) ทำทั้งหมดวันนี้เลยถ้าขาดเหลือหรือไม่เข้าใจอะไรถามได้เลยนะ
+(แผนที่อนุมัติ) เขียนโค้ด StormEye เองใน cwn-id77-track-b ตาม hw/plan/blocks.json ทีละบล็อก
+B01 → B03 → B04 → B05/B06/B07 → B08–B11 → B12 (clone ใหม่ + /api/health + V1–V17) → B13 (Playwright ≥ 19 TC + G1–G12)
+ไม่แตะแทร็ก A (repo · container · พอร์ต 3430/8080) · ทดสอบที่พอร์ต 13430/18080
 ```
 
 พรอมต์ของแต่ละบล็อกคือช่อง `detail` ใน [`plan/blocks.json`](plan/blocks.json)
 
-<!-- ขั้นถัดไป (M · C · D · E) เพิ่มเมื่อทำจริง -->
+### B3 · review บล็อก (Codex CLI · ค่ายอื่น)
+
+`codex exec -s read-only -C <repo> -o hw/agent-team/reviews/codex-review-B03-B05-B09.md "$(cat hw/agent-team/reviews/review-prompt.md)"`
+พรอมต์เต็ม: [agent-team/reviews/review-prompt.md](agent-team/reviews/review-prompt.md) · ผล: B03 APPROVED · B05 / B09 CHANGES_REQUESTED ([ledger](agent-team/ledger.jsonl) บันทึกว่าแต่ละข้อรับหรือปฏิเสธเพราะอะไร)
+
+## D · ทดสอบ (Claude Code + Codex)
+
+```text
+(ผู้สอบ) ไล่ไปตามข้อเก็บผล test result อันไหนไม่แน่ใจให้ถามได้เลย
+(ผู้สอบ) เพิ่ม step การกดดูชุดให้แสดงผลเหมือนของ track a ด้วย
+(ผู้สอบ) แก้ไขได้มั้ย เราลองไปเล่นดูมันไม่เห็นรูปเลย ไม่รู้ด้วยว่ามีความเสียหายหรือไม่มี · แล้วก็ปรับ UI ให้ดูง่ายและสื่อกว่านี้
+(ผู้สอบ) ทำเอกสาร D-phase ต่อเลย
+```
+
+- ตรวจไขว้ Test Plan: `codex exec -s read-only` ด้วยพรอมต์ [test/evidence/plan-review/review-prompt.md](test/evidence/plan-review/review-prompt.md) → [test/PLAN-REVIEW.md](test/PLAN-REVIEW.md)
+- ล่าบั๊ก: ตั้ง `BUG_MODE=1` ใน `.env` → `docker compose up -d web` → `npx playwright test` → [test/BUG-HUNT.md](test/BUG-HUNT.md)
+
+## M · C · E · GPU และส่งมอบ
+
+ใช้ Runbook ใน [app/ai/modal_box/README.md](app/ai/modal_box/README.md) · จะเติมคำสั่งที่ใช้จริงหลังรันบน Modal

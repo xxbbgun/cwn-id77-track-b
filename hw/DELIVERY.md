@@ -42,10 +42,10 @@
 |---|---|---|---|
 | blocks.json 13 บล็อก · 4 สกิล · review 3 บล็อก | [plan/blocks.json](plan/blocks.json) | ✅ | `python -c "import json;print(len(json.load(open('hw/plan/blocks.json'))['blocks']))"` → 13 |
 | PLAN · DAG · Gantt แผน · บล็อกเสี่ยง · What-if | [plan/PLAN.md](plan/PLAN.md) · `dag.png` · `gantt-plan.png` | ✅ | – |
-| Gantt จริงเทียบแผน | [plan/gantt-actual.md](plan/gantt-actual.md) | 🟡 ร่างจาก 3 commit · สร้างใหม่ตอนปิดงาน | `git log --date=iso` |
-| รายงานผลการสร้างด้วยทีม AI | [plan/REPORT.md](plan/REPORT.md) | 🟡 โครง · รอ ledger | – |
-| ล็อก agent-team (board · state · ledger) | `hw/agent-team/` | ⏳ ว่าง | TODO(export จาก container) |
-| พรอมต์ที่ใช้จริง | [PROMPTS.md](PROMPTS.md) | 🟡 B3 ยังเป็น placeholder · ยังไม่มีขั้น M/C/D/E | – |
+| Gantt จริงเทียบแผน | [plan/gantt-actual.png](plan/gantt-actual.png) · [.md](plan/gantt-actual.md) | 🟡 สร้างจาก git log แล้ว · สร้างใหม่ตอนปิดงาน (+ heartbeat GPU) | `python3 hw/plan/gantt_actual.py [--heartbeat …]` |
+| รายงานผลการสร้างด้วยทีม AI | [plan/REPORT.md](plan/REPORT.md) | 🟡 B3/D เสร็จ · รอผล GPU | – |
+| ล็อก agent-team (board · state · ledger) | [agent-team/](agent-team/board.md) | ✅ board · state · ledger (จาก git log · ไม่ได้รัน agent-team ใน container) · Codex review B03/B05/B09 | – |
+| พรอมต์ที่ใช้จริง | [PROMPTS.md](PROMPTS.md) | 🟡 A · B · B3 · D ครบ · M/C/E เติมหลัง GPU | – |
 | โค้ดระบบ (web · dispatcher · mock-ai · nginx · ai/) | [app/](app/) | ✅ commit `cbe363c` · แก้หลังทดสอบใน `c3d58fb` · `22a40a2` | `cd hw/app && cp .env.example .env && docker compose up -d --build` → `GET :3430/api/health` = 200 ภายใน 600 s |
 | Live Training Dashboard | [app/dashboard/](app/dashboard/) | ✅ commit `6064f65` (probe Modal sandbox + capture) | `python hw/app/dashboard/server.py` |
 
@@ -149,9 +149,11 @@
 |---|---|---|---|
 | 1 | ระยะ M/C บน GPU ยังไม่ได้รัน | NFR-01…06 · 11 ยังไม่มีผล | Runbook บน Modal |
 | 2 | ~~`hw/app/dashboard/` ว่าง~~ ✅ `6064f65` | – | – |
-| 3 | `hw/agent-team/` ว่าง · PROMPTS B3 placeholder | หลักฐานระยะ B3 ไม่ครบ | export ล็อกจาก container |
+| 3 | ~~`hw/agent-team/` ว่าง · PROMPTS B3 placeholder~~ ✅ ทำแล้ว · ⚠️ ไม่ได้รัน agent-team จริง ledger จึงละเอียดแค่ระดับ commit | อาจไม่ได้คะแนนเต็มส่วน B3 (multi-account) | – |
 | 4 | ~~ยังไม่มีโค้ดที่เขียน `model-card.json`~~ ✅ `hw/app/ai/train/write_model_card.py` (เรียกใน teardown หลัง tar · ทดสอบ sha256 ตรงกับ `shasum` แล้ว) | – | – |
-| 5 | TODO(หลังได้ผล) | | |
+| 5 | Codex review B09 (train_lora.py) ยังรอเจ้าของไฟล์ตัดสิน 3 ข้อ ([ledger](agent-team/ledger.jsonl)) | ข้อ 1 ไม่เกิดกับค่า default | ตัดสินก่อนเทรนบน GPU |
+| 6 | ยังไม่ได้พิสูจน์ว่า vLLM โหลด adapter ได้ | ถ้าโหลดไม่ได้ จะเสียเวลาบน GPU | ช่วง setup เปิด vLLM ด้วย adapter จาก dry-run แล้วยิง 1 คำขอ |
+| 7 | `loadgen.py failover_run()` อ้าง `~/hw/logs/vllm_gpu1.pid` และ `start_vllm.sh` | ถ้า path ใน sandbox ไม่ตรง การ kill จะไม่เกิด | ตรวจใน sandbox ก่อนขั้น failover |
 
 ## 7. สิ่งที่ใช้แทนหลักฐานของ Vast.ai (ใช้ Modal)
 
