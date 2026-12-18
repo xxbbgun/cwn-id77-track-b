@@ -344,7 +344,7 @@ TEST_KEY=hw-test-key
 BUG_MODE=0
 MOCK_DELAY_MS=200
 STUDENT_TAG=hw-77b-vhimlv
-VAST_INSTANCE_ID=
+GPU_INSTANCE_ID=
 ```
 
 - NGINX โหมดจำลองใช้ `least_conn` + Failover และ log_format `hw` · เขียนล็อกที่ `hw/app/logs/nginx_access.log` (mount ออกมานอก container)

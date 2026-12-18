@@ -37,7 +37,7 @@
 | `vast_billing.csv` | `modal_billing.csv` จาก `modal billing report -r h --show-resources --csv` (ต้องรอ ≥ 1 ชม. หลังลบเครื่อง) |
 | SSH + `scp` | `box.py sh` / `bg` / `put` / `get` ผ่าน Modal API (`get` ใช้ tar จึงได้ไบต์และ mtime เดิม) |
 | SSH tunnel `-L 18080:127.0.0.1:8080` | tunnel แบบ https ของ Modal ไปที่ NGINX `:8080` (`box.py url`) · NGINX ยังตรวจ `Authorization: Bearer` ทุกคำขอ |
-| `VAST_INSTANCE_ID` ใน build-stamp | **ต้องเปลี่ยนเป็น `GPU_INSTANCE_ID` = sandbox id** (ดูหัวข้อ serve) |
+| `VAST_INSTANCE_ID` ใน build-stamp | `GPU_INSTANCE_ID` = sandbox id (build-stamp แสดง `modal sandbox <sb-…>`) |
 | `/proc/driver/nvidia/gpus/*/information` | Modal รันใน gVisor จึงอาจไม่มีไฟล์นี้ recorder บันทึกเท่าที่อ่านได้ (ไม่แก้ recorder) |
 
 ## 0 · ตั้งค่าครั้งเดียวบนเครื่องเรา
@@ -116,7 +116,7 @@ $B id                                          # sb-… → GPU_INSTANCE_ID
 ```
 
 1. แก้ `hw/app/.env` (ไม่ commit): `AI_MODE=gpu` · `AI_BASE_URL=<url>` · `AI_API_KEY=<ค่าเดียวกับใน secret>` · `AI_MODEL=stormeye` · `GPU_INSTANCE_ID=<sb-…>`
-2. ⚠️ ตอนนี้ build-stamp ยังอ่าน `VAST_INSTANCE_ID` และพิมพ์คำว่า `vast instance` (`hw/app/web/components/BuildStamp.tsx` · `hw/app/.env.example`) ต้องให้เจ้าของส่วนเว็บเปลี่ยนเป็น `GPU_INSTANCE_ID` (แสดง sandbox id) ก่อนอัด `gpu-e2e.gif` · ระหว่างรอ ให้ตั้ง `VAST_INSTANCE_ID=<sb-…>` ซ้ำไว้ด้วย
+2. build-stamp อ่าน `GPU_INSTANCE_ID` แล้ว (fallback `VAST_INSTANCE_ID` สำหรับ .env เก่า) และแสดง `modal sandbox <sb-…>` ในโหมด gpu
 3. `cd hw/app && docker compose up -d --build web` แล้วส่ง 10 ภาพแรกของ ORDER เป็น 1 ชุด → `results/deploy/E2E.md` + `gpu-e2e.gif`
 4. ตรวจว่า `request_id` ของ 10 รายการอยู่ใน `~/hw/results/serving/nginx_access.log`
 

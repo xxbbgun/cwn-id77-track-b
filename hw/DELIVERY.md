@@ -165,7 +165,7 @@
 | `vast_billing.csv` | `modal_billing.csv` จาก `modal billing report` (รายชั่วโมงแยก resource) |
 | `vast_backcheck.mp4` | `modal_backcheck.mp4` (หน้า Usage/Billing และ Apps ของ Modal ที่ไม่มีเครื่องทำงาน) |
 | SSH tunnel ไป `:8080` | tunnel https ของ Modal ไป NGINX `:8080` · NGINX ยังตรวจ `Authorization: Bearer` ทุกคำขอ |
-| FR-15 build-stamp แสดง instance id ของ Vast.ai | แสดง sandbox id ของ Modal (`GPU_INSTANCE_ID`) · ⚠️ `.env.example` ยังใช้ชื่อ `VAST_INSTANCE_ID` |
+| FR-15 build-stamp แสดง instance id ของ Vast.ai | แสดง sandbox id ของ Modal (`GPU_INSTANCE_ID`) · `.env.example` ใช้ `GPU_INSTANCE_ID` แล้ว |
 | ค่า disk ใน cost | Modal คิด CPU และหน่วยความจำแทน ([cost.md](results/cost.md) TODO) |
 
 ## 8. Checklist E2 · ตรวจตัวเองก่อนส่ง
