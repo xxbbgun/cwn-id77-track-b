@@ -57,7 +57,7 @@ class Collator:
         self.p = processor
 
     def __call__(self, rows):
-        ids, labels, pix, thw = [], [], [], []
+        ids, labels, pix, thw, mmt = [], [], [], [], []
         for r in rows:
             img = model_image(r["image"])
             prompt = self.p.apply_chat_template(messages(img), tokenize=False, add_generation_prompt=True)
@@ -71,17 +71,25 @@ class Collator:
             labels.append(y)
             pix.append(enc["pixel_values"])
             thw.append(enc["image_grid_thw"])
+            # transformers 5 Qwen3-VL needs mm_token_type_ids for M-RoPE when images are passed
+            mmt.append(enc["mm_token_type_ids"][0] if "mm_token_type_ids" in enc else None)
         n = max(len(x) for x in ids)
         pad = self.p.tokenizer.pad_token_id
         input_ids = torch.full((len(ids), n), pad, dtype=torch.long)
         lab = torch.full((len(ids), n), -100, dtype=torch.long)
         att = torch.zeros((len(ids), n), dtype=torch.long)
+        tt = torch.zeros((len(ids), n), dtype=torch.long)
         for i, (x, y) in enumerate(zip(ids, labels)):
             input_ids[i, : len(x)] = x
             lab[i, : len(y)] = y
             att[i, : len(x)] = 1
-        return {"input_ids": input_ids, "attention_mask": att, "labels": lab,
-                "pixel_values": torch.cat(pix), "image_grid_thw": torch.cat(thw)}
+            if mmt[i] is not None:
+                tt[i, : len(x)] = mmt[i]
+        out = {"input_ids": input_ids, "attention_mask": att, "labels": lab,
+               "pixel_values": torch.cat(pix), "image_grid_thw": torch.cat(thw)}
+        if any(m is not None for m in mmt):
+            out["mm_token_type_ids"] = tt
+        return out
 
 
 @torch.no_grad()
