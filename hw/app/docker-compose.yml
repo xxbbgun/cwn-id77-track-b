@@ -1,0 +1,59 @@
+name: stormeye
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: stormeye
+      POSTGRES_PASSWORD: stormeye
+      POSTGRES_DB: stormeye
+    volumes:
+      - ./web/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stormeye -d stormeye"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  mock-ai-0:
+    build: ./mock-ai
+    environment:
+      PORT: "8001"
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+      AI_API_KEY: ${AI_API_KEY:-hw-mock-key}
+
+  mock-ai-1:
+    build: ./mock-ai
+    environment:
+      PORT: "8002"
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+      AI_API_KEY: ${AI_API_KEY:-hw-mock-key}
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on: [mock-ai-0, mock-ai-1]
+    ports:
+      - "${NGINX_PORT:-8080}:8080"
+    volumes:
+      - ./nginx/nginx.mock.conf:/etc/nginx/nginx.conf:ro
+      - ./logs:/var/log/hw
+
+  web:
+    build:
+      context: ./web
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
+    depends_on:
+      db:
+        condition: service_healthy
+      nginx:
+        condition: service_started
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://stormeye:stormeye@db:5432/stormeye
+      PORT: "3430"
+      HOSTNAME: 0.0.0.0
+    volumes:
+      - ../../.git:/repo-git:ro      # read-only: short commit sha for build-stamp
+    ports:
+      - "${WEB_PORT:-3430}:3430"

@@ -1,0 +1,36 @@
+# StormEye · GPU NGINX · c3 (2 replicas) — rendered by start_nginx.sh (UPSTREAMS replaced)
+# committed copy keeps <AI_API_KEY>; the real key lives only in /etc/nginx/hw_apikey.conf on the rented machine
+worker_processes auto;
+events { worker_connections 8192; }
+http {
+    log_format hw '$request_id|$msec|$upstream_addr|$upstream_response_time|$request_time|$status|$request_method|$uri|hw-77b-vhimlv';
+    access_log /root/hw/results/serving/nginx_access.log hw;
+    error_log  /root/hw/results/serving/nginx_error.log warn;
+    client_max_body_size 32m;
+
+    upstream stormeye {
+        least_conn;
+__UPSTREAMS__
+        keepalive 64;
+    }
+
+    server {
+        listen 8080;
+        include /etc/nginx/hw_apikey.conf;   # set $hw_expected "Bearer <AI_API_KEY>";
+        location / {
+            if ($http_authorization != $hw_expected) { return 401; }
+            proxy_pass http://stormeye;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_buffering off;
+            proxy_cache off;
+            proxy_connect_timeout 2s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_next_upstream error timeout non_idempotent;
+            proxy_set_header X-Request-Id $request_id;
+            add_header X-Request-Id $request_id always;
+            add_header X-Upstream   $upstream_addr always;
+        }
+    }
+}

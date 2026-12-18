@@ -1,0 +1,26 @@
+:root { --bg:#f5f7fb; --card:#fff; --ink:#1b2333; --muted:#5b6578; --navy:#14335c; --accent:#f08a24; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Sarabun","Noto Sans Thai",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+header.nav { display:flex; gap:18px; align-items:center; padding:10px 20px; background:var(--navy); color:#fff; }
+header.nav a { color:#fff; text-decoration:none; font-weight:600; }
+header.nav .brand { display:flex; gap:8px; align-items:center; font-size:20px; margin-right:16px; }
+header.nav .who { margin-left:auto; font-size:14px; opacity:.85; }
+main { padding:20px; max-width:1280px; margin:0 auto; }
+.card { background:var(--card); border-radius:10px; padding:16px 20px; box-shadow:0 1px 3px rgba(0,0,0,.08); margin-bottom:16px; }
+table { border-collapse: collapse; width:100%; font-size:14px; }
+th, td { padding:6px 8px; border-bottom:1px solid #e3e7ef; text-align:left; vertical-align:top; }
+th { background:#eef2f8; }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-weight:700; font-size:12px; color:#fff; }
+.s-OK{background:#2e8b57}.s-WARN{background:#d4a017}.s-ALERT{background:#d62828}.s-INVALID{background:#7a8290}.s-ERROR{background:#7b3fa0}.s-QUEUED,.s-PROCESSING{background:#4c78a8}
+.red { color:#d62828; font-weight:700; }
+.err { color:#d62828; margin-top:8px; min-height:1.2em; }
+.ok-msg { color:#2e8b57; margin-top:8px; }
+button { background:var(--navy); color:#fff; border:0; border-radius:6px; padding:8px 14px; cursor:pointer; font-size:14px; }
+button.secondary { background:#e3e7ef; color:var(--ink); }
+input, select, textarea { font-size:14px; padding:6px 8px; border:1px solid #c6cdd9; border-radius:6px; }
+footer.stamp { position:fixed; bottom:0; left:0; right:0; background:#0e1b2e; color:#cfe0ff; font:12px/1.6 ui-monospace,monospace; padding:4px 12px; }
+.dialog-back { position:fixed; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; z-index:10; }
+.dialog { background:#fff; border-radius:10px; padding:20px; width:420px; display:flex; flex-direction:column; gap:10px; }
+.grid { display:grid; grid-template-columns: repeat(6, 1fr); gap:10px; }
+.stat { background:#eef2f8; border-radius:8px; padding:10px; text-align:center; }
+.stat b { display:block; font-size:22px; }
