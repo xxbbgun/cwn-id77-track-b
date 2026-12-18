@@ -43,15 +43,18 @@ export async function pickNext(): Promise<Picked | null> {
   }
 }
 
-async function noteUpstream(header: string | null, ok: boolean) {
+/** ok: the answer was usable (HTTP 200) · responded: the last upstream in X-Upstream sent an HTTP response
+ *  (DESIGN §telemetry: upsert after every response; a non-200 answer still counts but marks the upstream last_ok=false). */
+async function noteUpstream(header: string | null, ok: boolean, responded: boolean = ok) {
   if (!header) return;
   const addrs = header.split(",").map((s) => s.trim()).filter(Boolean);
   for (let i = 0; i < addrs.length; i++) {
     const last = i === addrs.length - 1;
-    if (last && ok) {
-      await q(`INSERT INTO upstream_stats(upstream,response_count,last_ok,last_response_at) VALUES($1,1,true,now())
-               ON CONFLICT (upstream) DO UPDATE SET response_count=upstream_stats.response_count+1, last_ok=true, last_response_at=now()`, [addrs[i]]);
-    } else if (!last || !ok) {
+    if (last && responded) {
+      await q(`INSERT INTO upstream_stats(upstream,response_count,last_ok,last_response_at,last_err_at) VALUES($1,1,$2,now(),CASE WHEN $2 THEN NULL ELSE now() END)
+               ON CONFLICT (upstream) DO UPDATE SET response_count=upstream_stats.response_count+1, last_ok=$2, last_response_at=now(),
+               last_err_at=CASE WHEN $2 THEN upstream_stats.last_err_at ELSE now() END`, [addrs[i], ok]);
+    } else {
       await q(`INSERT INTO upstream_stats(upstream,response_count,last_ok,last_err_at) VALUES($1,0,false,now())
                ON CONFLICT (upstream) DO UPDATE SET last_ok=false, last_err_at=now()`, [addrs[i]]);
     }
@@ -102,8 +105,9 @@ export async function processItem(item: Picked) {
   const requestId = resp.headers.get("x-request-id");
   if (resp.status !== 200) {
     await resp.text().catch(() => "");
-    // 502/503/504 = NGINX could not reach the upstream → mark it failed; an app-level 500 means the upstream is alive
-    if (resp.status >= 502) await noteUpstream(upstream, false);
+    // 502/503/504 = NGINX could not reach any upstream → mark failed, no response counted ·
+    // other non-200 (e.g. 500 from fail2) = the last upstream answered → count it, last_ok=false (Codex review B05 #2)
+    await noteUpstream(upstream, false, resp.status < 502);
     return failAttempt(item, `HTTP ${resp.status}`, upstream, requestId);
   }
   let json: any;
