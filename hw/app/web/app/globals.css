@@ -63,3 +63,7 @@ footer.stamp { position:fixed; bottom:0; left:0; right:0; background:#0e1b2e; co
 td { vertical-align:middle; }
 .dmg, .badge, .pbar { white-space:nowrap; }
 .top3 .tile .thumb { aspect-ratio:auto; height:200px !important; }
+.status-note { font-size:13px; color:#374151; background:#f3f4f6; border-radius:6px; padding:4px 8px; }
+.dmg-na small { white-space:normal; }
+.dmg-na { display:flex; flex-wrap:wrap; }
+.dmg-na small { flex-basis:100%; padding-left:16px; font-weight:400; }

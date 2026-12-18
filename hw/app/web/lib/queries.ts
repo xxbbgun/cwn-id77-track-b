@@ -65,7 +65,21 @@ export async function dailyReport(date: string): Promise<ReportRow[]> {
 
 export async function telemetry() {
   const pending = (await q<any>("SELECT count(*)::int AS n FROM items WHERE NOT urgent AND status IN ('QUEUED','PROCESSING')"))[0].n;
-  const ups = await q<any>("SELECT upstream, response_count, last_ok, last_response_at, last_err_at FROM upstream_stats ORDER BY upstream");
+  const raw = await q<any>("SELECT upstream, response_count, last_ok, last_response_at, last_err_at FROM upstream_stats ORDER BY upstream");
+  // one row per replica: the port identifies it (:8001 = GPU 0 group · :8002 = GPU 1 group). In mock mode a recreated
+  // container gets a new IP, so several addresses can belong to the same replica: merge them and keep the newest state.
+  const t = (d: any) => (d ? new Date(d).getTime() : 0);
+  const byPort = new Map<string, any>();
+  for (const u of raw) {
+    const port = String(u.upstream).split(":").pop() || u.upstream;
+    const seen = Math.max(t(u.last_response_at), t(u.last_err_at));
+    const g = byPort.get(port);
+    if (!g) { byPort.set(port, { ...u, seen }); continue; }
+    g.response_count += u.response_count;
+    if (seen > g.seen) Object.assign(g, { upstream: u.upstream, last_ok: u.last_ok, last_err_at: u.last_err_at, seen });
+    if (t(u.last_response_at) > t(g.last_response_at)) g.last_response_at = u.last_response_at;
+  }
+  const ups = [...byPort.values()].sort((a, b) => String(a.upstream).split(":").pop()!.localeCompare(String(b.upstream).split(":").pop()!));
   const now = Date.now();
   const recent = (u: any) => u.last_response_at && now - new Date(u.last_response_at).getTime() <= 30_000;
   const anyRecent = ups.some(recent);

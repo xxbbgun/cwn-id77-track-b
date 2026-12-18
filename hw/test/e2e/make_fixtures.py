@@ -8,7 +8,8 @@ and chosen to agree with what the mock answers for the name: p >= 50 -> a "damag
 p < 50 -> an "undamaged" image. Mock mode still decides from the name; the picture only makes
 the screens readable. Every channel is clamped to <= 229 first, so the only "white" pixels
 (R, G, B all >= 230, rule R3) are the rows painted white on purpose -> W stays exact.
-Without --parquet the base is plain gray (128,128,128), as before.
+Without --parquet the base is plain gray (128,128,128).
+The boundary images of R3 / R4 / G7 and house.png are ALWAYS plain gray, exactly as the spec says.
 """
 import io
 import os
@@ -53,8 +54,9 @@ def base(name, w, h):
     return im.point(lambda v: min(v, 229))
 
 
-def gray(name, w=128, h=128, white_rows=0):
-    im = base(name, w, h)
+def gray(name, w=128, h=128, white_rows=0, real=True):
+    # real=False: plain gray base exactly as the spec writes it (R3 / R4 / G7 boundaries, house.png)
+    im = base(name, w, h) if real else Image.new("RGB", (w, h), GRAY)
     for y in range(white_rows):
         for x in range(w):
             im.putpixel((x, y), (255, 255, 255))
@@ -80,13 +82,15 @@ for p in [0, 10, 30, 34, 35, 36, 39, 40, 41, 45, 49, 50, 65, 69, 70, 71, 72, 90,
     gray(f"p{p}.png")
 gray("p72_a.png")
 gray("p72_b.png")
+gray("p101.png")  # outside 0-100 → mock default p10 (CH-1 1e)
+# boundary images stay plain gray as written in the spec (section 9) and REQUIREMENTS BR-R3 / BR-R4 / BR-MOCK
 for rows in (59, 60, 61):
-    gray(f"p10_w{rows}.png", 100, 100, rows)
-gray("p90_w61.png", 100, 100, 61)
+    gray(f"p10_w{rows}.png", 100, 100, rows, real=False)
+gray("p90_w61.png", 100, 100, 61, real=False)
 for w in (99, 100, 101):
-    gray(f"p10_s{w}.png", w, 128)
-gray("p90_s99.png", 99, 128)
-gray("house.png")
+    gray(f"p10_s{w}.png", w, 128, real=False)
+gray("p90_s99.png", 99, 128, real=False)
+gray("house.png", real=False)
 gray("p10_fail2.png")
 gray("p10_poison.png")
 for i in range(1, 32):

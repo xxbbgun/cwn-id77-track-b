@@ -79,7 +79,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4760,
+                  "duration": 5006,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -87,14 +87,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 604
+                      "duration": 617
                     },
                     {
                       "title": "Expect \"poll toBe\"",
                       "duration": 12
                     }
                   ],
-                  "startTime": "2026-12-18T19:14:37.722Z",
+                  "startTime": "2026-12-18T19:46:25.190Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -129,7 +129,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4431,
+                  "duration": 4451,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -137,14 +137,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 599
+                      "duration": 584
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 11
+                      "duration": 13
                     }
                   ],
-                  "startTime": "2026-12-18T19:14:42.729Z",
+                  "startTime": "2026-12-18T19:46:30.468Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -179,7 +179,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4393,
+                  "duration": 4434,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -187,14 +187,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 583
+                      "duration": 590
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 11
+                      "duration": 15
                     }
                   ],
-                  "startTime": "2026-12-18T19:14:47.170Z",
+                  "startTime": "2026-12-18T19:46:34.927Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -229,7 +229,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4405,
+                  "duration": 4475,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -237,14 +237,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 580
+                      "duration": 587
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 12
                     }
                   ],
-                  "startTime": "2026-12-18T19:14:51.572Z",
+                  "startTime": "2026-12-18T19:46:39.369Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -279,7 +279,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4408,
+                  "duration": 4516,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -287,14 +287,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 590
+                      "duration": 587
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 16
                     }
                   ],
-                  "startTime": "2026-12-18T19:14:55.985Z",
+                  "startTime": "2026-12-18T19:46:43.853Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -329,7 +329,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4392,
+                  "duration": 4403,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -337,14 +337,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 599
+                      "duration": 589
                     },
                     {
                       "title": "Expect \"poll toBe\"",
                       "duration": 10
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:00.401Z",
+                  "startTime": "2026-12-18T19:46:48.377Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -379,7 +379,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4425,
+                  "duration": 4388,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -387,14 +387,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 594
+                      "duration": 585
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 11
+                      "duration": 9
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:04.801Z",
+                  "startTime": "2026-12-18T19:46:52.788Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -429,7 +429,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4375,
+                  "duration": 4467,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -437,14 +437,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 587
+                      "duration": 597
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 9
+                      "duration": 10
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:09.234Z",
+                  "startTime": "2026-12-18T19:46:57.184Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -479,7 +479,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4380,
+                  "duration": 4442,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -487,14 +487,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 596
+                      "duration": 606
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 11
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:13.617Z",
+                  "startTime": "2026-12-18T19:47:01.659Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -529,7 +529,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4416,
+                  "duration": 4435,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -537,14 +537,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 595
+                      "duration": 575
                     },
                     {
                       "title": "Expect \"poll toBe\"",
                       "duration": 10
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:18.005Z",
+                  "startTime": "2026-12-18T19:47:06.109Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -579,7 +579,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4378,
+                  "duration": 4398,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -587,14 +587,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 582
+                      "duration": 588
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 11
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:22.429Z",
+                  "startTime": "2026-12-18T19:47:10.552Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -629,7 +629,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4387,
+                  "duration": 4424,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -637,14 +637,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 569
+                      "duration": 598
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 37
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:26.816Z",
+                  "startTime": "2026-12-18T19:47:14.957Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -679,7 +679,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4412,
+                  "duration": 4441,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -687,14 +687,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 595
+                      "duration": 596
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 12
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:31.210Z",
+                  "startTime": "2026-12-18T19:47:19.389Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -729,7 +729,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4391,
+                  "duration": 4385,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -737,14 +737,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 576
+                      "duration": 597
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 13
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:35.629Z",
+                  "startTime": "2026-12-18T19:47:23.837Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -779,7 +779,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4392,
+                  "duration": 4426,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -787,14 +787,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 596
+                      "duration": 597
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 11
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:40.028Z",
+                  "startTime": "2026-12-18T19:47:28.229Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -829,7 +829,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4372,
+                  "duration": 4466,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -837,14 +837,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 579
+                      "duration": 608
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 13
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:44.426Z",
+                  "startTime": "2026-12-18T19:47:32.663Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -879,7 +879,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4386,
+                  "duration": 4473,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -887,14 +887,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 587
+                      "duration": 608
                     },
                     {
                       "title": "Expect \"poll toBe\"",
                       "duration": 10
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:48.807Z",
+                  "startTime": "2026-12-18T19:47:37.137Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -929,7 +929,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4406,
+                  "duration": 4443,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -937,14 +937,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 594
+                      "duration": 576
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 11
+                      "duration": 10
                     }
                   ],
-                  "startTime": "2026-12-18T19:15:53.201Z",
+                  "startTime": "2026-12-18T19:47:41.618Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -979,12 +979,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3537,
+                  "duration": 3586,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-18T19:15:57.614Z",
+                  "startTime": "2026-12-18T19:47:46.070Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1019,7 +1019,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2908,
+                  "duration": 3060,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1027,10 +1027,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 578
+                      "duration": 603
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:01.157Z",
+                  "startTime": "2026-12-18T19:47:49.664Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1065,7 +1065,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4399,
+                  "duration": 4418,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1073,14 +1073,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 592
+                      "duration": 593
                     },
                     {
                       "title": "Expect \"poll toBe\"",
                       "duration": 10
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:04.073Z",
+                  "startTime": "2026-12-18T19:47:52.732Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1115,7 +1115,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5885,
+                  "duration": 5968,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1123,14 +1123,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 596
+                      "duration": 614
                     },
                     {
                       "title": "Expect \"poll toBe\"",
                       "duration": 11
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:08.478Z",
+                  "startTime": "2026-12-18T19:47:57.157Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1150,6 +1150,56 @@
           "column": 5
         },
         {
+          "title": "TC-MOCK-4 p101.png is outside 0–100 → default p10 → OK",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4357,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 591
+                    },
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 10
+                    }
+                  ],
+                  "startTime": "2026-12-18T19:48:03.133Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "hw/test/evidence/playwright/stormeye-TC-MOCK-4-p101-pn-8d4e3-de-0–100-→-default-p10-→-OK/video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2482ecd802bca584506c-db4e9fe7c328a375d2a5",
+          "file": "stormeye.spec.ts",
+          "line": 162,
+          "column": 5
+        },
+        {
           "title": "TC-G1-1 batch of 30 accepted and finishes within 60 s",
           "ok": true,
           "tags": [],
@@ -1165,7 +1215,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3373,
+                  "duration": 2552,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1173,10 +1223,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 2805
+                      "duration": 1897
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:14.371Z",
+                  "startTime": "2026-12-18T19:48:07.498Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1192,7 +1242,7 @@
           ],
           "id": "2482ecd802bca584506c-ff0a6f7791afaa1ada99",
           "file": "stormeye.spec.ts",
-          "line": 165,
+          "line": 172,
           "column": 5
         },
         {
@@ -1211,12 +1261,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 528,
+                  "duration": 543,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-18T19:16:17.751Z",
+                  "startTime": "2026-12-18T19:48:10.058Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1232,7 +1282,7 @@
           ],
           "id": "2482ecd802bca584506c-ee3e75dfa1e23b965c31",
           "file": "stormeye.spec.ts",
-          "line": 172,
+          "line": 179,
           "column": 5
         },
         {
@@ -1251,7 +1301,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4516,
+                  "duration": 4696,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1259,14 +1309,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 682
+                      "duration": 788
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 11
+                      "duration": 9
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:18.286Z",
+                  "startTime": "2026-12-18T19:48:10.608Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1282,7 +1332,7 @@
           ],
           "id": "2482ecd802bca584506c-14dcbc09ea557566faba",
           "file": "stormeye.spec.ts",
-          "line": 177,
+          "line": 184,
           "column": 5
         },
         {
@@ -1301,12 +1351,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 538,
+                  "duration": 585,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-18T19:16:22.811Z",
+                  "startTime": "2026-12-18T19:48:15.311Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1322,7 +1372,7 @@
           ],
           "id": "2482ecd802bca584506c-1a653d83fa44e40a79d2",
           "file": "stormeye.spec.ts",
-          "line": 183,
+          "line": 190,
           "column": 5
         },
         {
@@ -1341,12 +1391,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 541,
+                  "duration": 566,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-18T19:16:23.356Z",
+                  "startTime": "2026-12-18T19:48:15.903Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1362,7 +1412,7 @@
           ],
           "id": "2482ecd802bca584506c-e6b745dc797dea3033c9",
           "file": "stormeye.spec.ts",
-          "line": 188,
+          "line": 195,
           "column": 5
         },
         {
@@ -1381,7 +1431,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1199,
+                  "duration": 1244,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1389,10 +1439,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 598
+                      "duration": 610
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:23.904Z",
+                  "startTime": "2026-12-18T19:48:16.477Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1408,7 +1458,7 @@
           ],
           "id": "2482ecd802bca584506c-d96eb21831530fbc545c",
           "file": "stormeye.spec.ts",
-          "line": 193,
+          "line": 200,
           "column": 5
         },
         {
@@ -1427,12 +1477,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 569,
+                  "duration": 572,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-18T19:16:25.111Z",
+                  "startTime": "2026-12-18T19:48:17.728Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1448,7 +1498,47 @@
           ],
           "id": "2482ecd802bca584506c-152d93b15e3529c1fbf6",
           "file": "stormeye.spec.ts",
-          "line": 199,
+          "line": 206,
+          "column": 5
+        },
+        {
+          "title": "TC-G1-3 no file selected → rejected, nothing saved",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2220,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-18T19:48:18.307Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "hw/test/evidence/playwright/stormeye-TC-G1-3-no-file-selected-→-rejected-nothing-saved/video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2482ecd802bca584506c-747f8af969d1d172936c",
+          "file": "stormeye.spec.ts",
+          "line": 212,
           "column": 5
         },
         {
@@ -1467,7 +1557,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2697,
+                  "duration": 2819,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1475,10 +1565,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 1722
+                      "duration": 1809
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:25.687Z",
+                  "startTime": "2026-12-18T19:48:20.535Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1494,7 +1584,57 @@
           ],
           "id": "2482ecd802bca584506c-7157beca271823d7f7bf",
           "file": "stormeye.spec.ts",
-          "line": 206,
+          "line": 222,
+          "column": 5
+        },
+        {
+          "title": "TC-G4-2 urgent run of 3 then normal · no normal waiting → urgent has no limit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6961,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 608
+                    },
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 1919
+                    }
+                  ],
+                  "startTime": "2026-12-18T19:48:23.362Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "hw/test/evidence/playwright/stormeye-TC-G4-2-urgent-ru-07a89-iting-→-urgent-has-no-limit/video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2482ecd802bca584506c-eeaa31dc4c1425b0be57",
+          "file": "stormeye.spec.ts",
+          "line": 235,
           "column": 5
         },
         {
@@ -1513,7 +1653,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6899,
+                  "duration": 7092,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1521,14 +1661,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 1642
+                      "duration": 1643
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 10
+                      "duration": 11
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:28.391Z",
+                  "startTime": "2026-12-18T19:48:30.331Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1544,7 +1684,7 @@
           ],
           "id": "2482ecd802bca584506c-e8fb3454129279d4a9b6",
           "file": "stormeye.spec.ts",
-          "line": 219,
+          "line": 253,
           "column": 5
         },
         {
@@ -1563,12 +1703,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5465,
+                  "duration": 5527,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-18T19:16:35.297Z",
+                  "startTime": "2026-12-18T19:48:37.433Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1584,7 +1724,7 @@
           ],
           "id": "2482ecd802bca584506c-c0e8d7013c62b51ddedb",
           "file": "stormeye.spec.ts",
-          "line": 250,
+          "line": 284,
           "column": 5
         },
         {
@@ -1603,12 +1743,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3850,
+                  "duration": 3930,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-18T19:16:40.769Z",
+                  "startTime": "2026-12-18T19:48:42.967Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1624,7 +1764,7 @@
           ],
           "id": "2482ecd802bca584506c-a00f221b98ebc1b543a5",
           "file": "stormeye.spec.ts",
-          "line": 267,
+          "line": 301,
           "column": 5
         },
         {
@@ -1643,7 +1783,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1803,
+                  "duration": 1826,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1654,7 +1794,7 @@
                       "duration": 588
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:44.626Z",
+                  "startTime": "2026-12-18T19:48:46.904Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1670,7 +1810,53 @@
           ],
           "id": "2482ecd802bca584506c-5cbb99ef79c0c915432c",
           "file": "stormeye.spec.ts",
-          "line": 280,
+          "line": 314,
+          "column": 5
+        },
+        {
+          "title": "TC-G8-2 reason counts code points after trim: spaces-only and 9 emoji rejected · 10 emoji accepted · second override keeps original",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5039,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 578
+                    }
+                  ],
+                  "startTime": "2026-12-18T19:48:48.736Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "hw/test/evidence/playwright/stormeye-TC-G8-2-reason-co-80b80-ond-override-keeps-original/video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2482ecd802bca584506c-1dc09854d717addf602f",
+          "file": "stormeye.spec.ts",
+          "line": 348,
           "column": 5
         },
         {
@@ -1689,7 +1875,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2685,
+                  "duration": 2712,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1697,10 +1883,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 1652
+                      "duration": 1676
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:46.435Z",
+                  "startTime": "2026-12-18T19:48:53.783Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1716,7 +1902,7 @@
           ],
           "id": "2482ecd802bca584506c-1a095a8bc2e954f8fafc",
           "file": "stormeye.spec.ts",
-          "line": 311,
+          "line": 375,
           "column": 5
         },
         {
@@ -1735,7 +1921,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2039,
+                  "duration": 5486,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1743,14 +1929,14 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 597
+                      "duration": 593
                     },
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 467
+                      "duration": 445
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:49.128Z",
+                  "startTime": "2026-12-18T19:48:56.502Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1766,7 +1952,53 @@
           ],
           "id": "2482ecd802bca584506c-49d930206866e6032fba",
           "file": "stormeye.spec.ts",
-          "line": 332,
+          "line": 396,
+          "column": 5
+        },
+        {
+          "title": "TC-G9-2 report of another day (no items) → total 0 · ok_rate NA · not red",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2931,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 636
+                    }
+                  ],
+                  "startTime": "2026-12-18T19:49:01.996Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "hw/test/evidence/playwright/stormeye-TC-G9-2-report-of-ee070-al-0-·-ok-rate-NA-·-not-red/video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2482ecd802bca584506c-3763e36520ad2d068377",
+          "file": "stormeye.spec.ts",
+          "line": 421,
           "column": 5
         },
         {
@@ -1785,7 +2017,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1338,
+                  "duration": 1402,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1793,10 +2025,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 597
+                      "duration": 608
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:51.174Z",
+                  "startTime": "2026-12-18T19:49:04.934Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1812,7 +2044,7 @@
           ],
           "id": "2482ecd802bca584506c-cfc32186fe941ca0bdc4",
           "file": "stormeye.spec.ts",
-          "line": 348,
+          "line": 437,
           "column": 5
         },
         {
@@ -1831,7 +2063,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1479,
+                  "duration": 1461,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1839,10 +2071,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 583
+                      "duration": 579
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:52.518Z",
+                  "startTime": "2026-12-18T19:49:06.343Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1858,7 +2090,103 @@
           ],
           "id": "2482ecd802bca584506c-d47978af671c67786328",
           "file": "stormeye.spec.ts",
-          "line": 368,
+          "line": 457,
+          "column": 5
+        },
+        {
+          "title": "TC-G12-2 item image follows G12 and is never cached (logout / other unit / admin)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6389,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 601
+                    },
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 11
+                    }
+                  ],
+                  "startTime": "2026-12-18T19:49:07.810Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "hw/test/evidence/playwright/stormeye-TC-G12-2-item-ima-6100f-ed-logout-other-unit-admin-/video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2482ecd802bca584506c-c724e919c6dee3f2b600",
+          "file": "stormeye.spec.ts",
+          "line": 476,
+          "column": 5
+        },
+        {
+          "title": "TC-UI-1 result cards explain INVALID / ERROR / borderline WARN · Esc closes the image view",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6284,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Expect \"poll toBe\"",
+                      "duration": 1643
+                    }
+                  ],
+                  "startTime": "2026-12-18T19:49:14.207Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "hw/test/evidence/playwright/stormeye-TC-UI-1-result-ca-6c397-·-Esc-closes-the-image-view/video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2482ecd802bca584506c-a4c390c9886899a9596d",
+          "file": "stormeye.spec.ts",
+          "line": 498,
           "column": 5
         },
         {
@@ -1877,12 +2205,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 953,
+                  "duration": 958,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-18T19:16:54.005Z",
+                  "startTime": "2026-12-18T19:49:20.499Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1898,7 +2226,7 @@
           ],
           "id": "2482ecd802bca584506c-8f8dc1d42a376a356e72",
           "file": "stormeye.spec.ts",
-          "line": 387,
+          "line": 517,
           "column": 5
         },
         {
@@ -1917,7 +2245,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2500,
+                  "duration": 3811,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1925,10 +2253,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 1789
+                      "duration": 3051
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:54.965Z",
+                  "startTime": "2026-12-18T19:49:21.464Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1944,7 +2272,7 @@
           ],
           "id": "2482ecd802bca584506c-3c3c06e21b092ec7bd98",
           "file": "stormeye.spec.ts",
-          "line": 399,
+          "line": 529,
           "column": 5
         },
         {
@@ -1963,7 +2291,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8033,
+                  "duration": 8935,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
@@ -1971,10 +2299,10 @@
                   "steps": [
                     {
                       "title": "Expect \"poll toBe\"",
-                      "duration": 2776
+                      "duration": 3007
                     }
                   ],
-                  "startTime": "2026-12-18T19:16:57.472Z",
+                  "startTime": "2026-12-18T19:49:25.282Z",
                   "annotations": [],
                   "attachments": [
                     {
@@ -1990,7 +2318,7 @@
           ],
           "id": "2482ecd802bca584506c-641f532b258303f1961e",
           "file": "stormeye.spec.ts",
-          "line": 416,
+          "line": 546,
           "column": 5
         }
       ]
@@ -1998,9 +2326,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-18T19:14:37.087Z",
-    "duration": 148464.66999999998,
-    "expected": 41,
+    "startTime": "2026-12-18T19:46:24.715Z",
+    "duration": 189553.528,
+    "expected": 48,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

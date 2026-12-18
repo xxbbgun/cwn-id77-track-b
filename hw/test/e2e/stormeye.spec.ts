@@ -159,6 +159,13 @@ test("TC-MOCK-3 p49 → undamaged WARN · p50 → damaged WARN", async ({ page }
   await caption(page, "p49 → ไม่เสียหาย p_pct 49 WARN · p50 → เสียหาย p_pct 50 WARN ✓");
 });
 
+test("TC-MOCK-4 p101.png is outside 0–100 → default p10 → OK", async ({ page }) => {
+  await login(page, "staff1");
+  expect(await submit(page, ["p101.png"])).toBe("");
+  expect((await statusMap(page, 1))["p101.png"]).toBe("OK");
+  await viewBatch(page, "p101.png", "OK");
+});
+
 // ---------- G1 · G2 · G3 ----------
 const n = (k: number) => Array.from({ length: k }, (_, i) => `p10_n${String(i + 1).padStart(2, "0")}.png`);
 
@@ -202,6 +209,15 @@ test("TC-G3-2 urgent batch of 6 rejected", async ({ page }) => {
   expect((await rows(page)).length).toBe(0);
 });
 
+test("TC-G1-3 no file selected → rejected, nothing saved", async ({ page }) => {
+  await login(page, "staff1");
+  await page.goto("/submit");
+  await page.getByTestId("submit-send").click();
+  await expect(page.getByTestId("submit-error")).toContainText("อย่างน้อย 1 ภาพ");
+  await caption(page, "ไม่เลือกไฟล์ → ปฏิเสธ (G1: 0 ภาพ) ✓");
+  expect((await rows(page)).length).toBe(0);
+});
+
 // ---------- G4 · G5 ----------
 test("TC-G4-1 order 4:1 by data-seq (pause → 10 normal + 5 + 5 urgent → resume)", async ({ page, request }) => {
   await login(page, "staff1");
@@ -215,6 +231,24 @@ test("TC-G4-1 order 4:1 by data-seq (pause → 10 normal + 5 + 5 urgent → resu
   expect(kinds).toBe("UUUUNUUUUNUUNNNNNNNN");
   let run = 0, normalsLeft = 10;
   for (const k of kinds) { if (k === "U") { run++; if (normalsLeft > 0) expect(run).toBeLessThanOrEqual(4); } else { run = 0; normalsLeft--; } }
+});
+test("TC-G4-2 urgent run of 3 then normal · no normal waiting → urgent has no limit", async ({ page, request }) => {
+  await login(page, "staff1");
+  await pause(request, true);
+  expect(await submit(page, ["p10_n01.png", "p10_n02.png"])).toBe("");
+  expect(await submit(page, ["p10_n03.png", "p10_n04.png", "p10_n05.png"], true)).toBe("");
+  await pause(request, false);
+  let kinds = (await waitFinal(page, 5)).sort((a, b) => a.seq - b.seq).map((x) => (x.urgent === "true" ? "U" : "N")).join("");
+  expect(kinds).toBe("UUUNN"); // 3 urgent in a row is allowed, then the normals
+  await caption(page, `ด่วน 3 + ปกติ 2 → ${kinds} ✓`);
+  await reset(request);
+  await pause(request, true);
+  expect(await submit(page, ["p10_n06.png", "p10_n07.png", "p10_n08.png", "p10_n09.png", "p10_n10.png"], true)).toBe("");
+  expect(await submit(page, ["p10_n11.png", "p10_n12.png", "p10_n13.png", "p10_n14.png", "p10_n15.png"], true)).toBe("");
+  await pause(request, false);
+  kinds = (await waitFinal(page, 10)).sort((a, b) => a.seq - b.seq).map((x) => (x.urgent === "true" ? "U" : "N")).join("");
+  expect(kinds).toBe("UUUUUUUUUU"); // no normal waiting → more than 4 urgent in a row is fine
+  await caption(page, `ไม่มีงานปกติรอ: ด่วน 10 ติดกัน ${kinds} ✓`);
 });
 test("TC-G5-1 fail2 succeeds on attempt 3 · poison ERROR after 3 · others normal", async ({ page }) => {
   await login(page, "staff1");
@@ -304,6 +338,36 @@ test("TC-G8-1 override: reviewer only · reason 9 rejected · 10 and 11 accepted
   await expect(row2).toHaveAttribute("data-original-status", "ALERT");
 });
 
+async function overrideTry(page: Page, item: string, status: string, reason: string, unit?: string) {
+  const u = unit ? `[data-unit="${unit}"]` : "";
+  await page.locator(`[data-testid=result-row]${u}[data-item="${item}"]`).getByTestId("override-open").click();
+  await page.getByTestId("override-status").selectOption(status);
+  await page.getByTestId("override-reason").fill(reason);
+  await page.getByTestId("override-submit").click();
+}
+test("TC-G8-2 reason counts code points after trim: spaces-only and 9 emoji rejected · 10 emoji accepted · second override keeps original", async ({ page }) => {
+  await login(page, "staff1");
+  expect(await submit(page, ["p45.png"])).toBe("");
+  await waitFinal(page, 1);
+  await logout(page);
+  await login(page, "reviewer1");
+  await page.goto("/results");
+  const row = page.locator('[data-testid=result-row][data-item="p45.png"]');
+  await overrideTry(page, "p45.png", "OK", " ".repeat(12));
+  await expect(page.getByTestId("override-error")).toContainText("(ตอนนี้ 0)");
+  await page.getByTestId("override-reason").fill("😀".repeat(9)); // 9 code points, 18 UTF-16 units
+  await page.getByTestId("override-submit").click();
+  await expect(page.getByTestId("override-error")).toContainText("(ตอนนี้ 9)");
+  await caption(page, "ช่องว่างล้วน → 0 · emoji 9 ตัว → 9 (นับ code point) → ปฏิเสธ ✓");
+  await page.getByTestId("override-reason").fill("😀".repeat(10));
+  await page.getByTestId("override-submit").click();
+  await expect(row).toHaveAttribute("data-status", "OK");
+  await overrideTry(page, "p45.png", "ALERT", "แก้ซ้ำครั้งที่สอง ตรวจภาพจริงแล้ว");
+  await expect(row).toHaveAttribute("data-status", "ALERT");
+  await expect(row).toHaveAttribute("data-original-status", "WARN");
+  await caption(page, "emoji 10 ตัว → รับ · แก้ซ้ำ → data-original-status ยังเป็น WARN ✓");
+});
+
 async function reportRow(page: Page, unit: string) {
   await page.goto("/report");
   return page.locator(`[data-testid=report-row][data-unit="${unit}"]`);
@@ -344,6 +408,31 @@ test("TC-G10-1 red only below 50.0", async ({ page }) => {
   await expect(page.locator('[data-testid=report-row][data-unit="U1"]')).toHaveAttribute("data-alert", "red");
   await expect(page.locator('[data-testid=report-row][data-unit="U2"]')).toHaveAttribute("data-ok-rate", "50.0");
   await expect(page.locator('[data-testid=report-row][data-unit="U2"]')).toHaveAttribute("data-alert", "none");
+  await caption(page, "U1 33.3 → red · U2 50.0 → none ✓ · ต่อไป: แก้ผล U1 ให้สูงกว่าเส้น");
+  // above the line: reviewer overrides U1 p45 WARN → OK → 2/3 = 66.7 → none
+  await page.goto("/results");
+  await overrideTry(page, "p45.png", "OK", "ตรวจภาพแล้วไม่เสียหาย", "U1");
+  await expect(page.locator('[data-testid=result-row][data-unit="U1"][data-item="p45.png"]')).toHaveAttribute("data-status", "OK");
+  await page.goto("/report");
+  await expect(page.locator('[data-testid=report-row][data-unit="U1"]')).toHaveAttribute("data-ok-rate", "66.7");
+  await expect(page.locator('[data-testid=report-row][data-unit="U1"]')).toHaveAttribute("data-alert", "none");
+  await caption(page, "U1 66.7 (สูงกว่าเส้น) → none ✓");
+});
+test("TC-G9-2 report of another day (no items) → total 0 · ok_rate NA · not red", async ({ page }) => {
+  await login(page, "staff1");
+  expect(await submit(page, ["p10.png"])).toBe("");
+  await waitFinal(page, 1);
+  await logout(page);
+  await login(page, "reviewer1");
+  await page.goto("/report?date=2000-01-01");
+  await expect(page.getByTestId("report-date")).toHaveValue("2000-01-01");
+  for (const u of ["U1", "U2"]) {
+    const r = page.locator(`[data-testid=report-row][data-unit="${u}"]`);
+    await expect(r).toHaveAttribute("data-total", "0");
+    await expect(r).toHaveAttribute("data-ok-rate", "NA");
+    await expect(r).toHaveAttribute("data-alert", "none");
+  }
+  await caption(page, "วันที่ไม่มีรายการ → total 0 · NA · ไม่แดง ✓");
 });
 test("TC-G11-1 CSV columns and numbers match report-row", async ({ page }) => {
   await login(page, "staff1");
@@ -383,6 +472,47 @@ test("TC-G12-1 permissions: staff2 cannot see U1 · admin cannot submit/override
   expect(r.status()).toBe(403);
   const b = await page.request.post("/api/batches", { multipart: { urgent: "false" } });
   expect(b.status()).toBe(403);
+});
+test("TC-G12-2 item image follows G12 and is never cached (logout / other unit / admin)", async ({ page, browser }) => {
+  await login(page, "staff1");
+  expect(await submit(page, ["p72.png"])).toBe("");
+  await waitFinal(page, 1);
+  await viewBatch(page, "p72.png", "ALERT"); // the browser has now loaded the image
+  const src = await page.locator('[data-testid=batch-item][data-item="p72.png"] img').getAttribute("src");
+  const own = await page.request.get(src!);
+  expect(own.status()).toBe(200);
+  expect(own.headers()["cache-control"]).toContain("no-store");
+  const st = async () => page.evaluate((u) => fetch(u).then((r) => r.status), src!); // same browser = same cache
+  await logout(page);
+  expect(await st()).toBe(401);
+  await login(page, "staff2");
+  expect(await st()).toBe(404);
+  await logout(page);
+  await login(page, "admin1");
+  expect(await st()).toBe(403);
+  await logout(page);
+  await login(page, "reviewer1");
+  expect(await st()).toBe(200);
+  await caption(page, "ภาพของ U1: ออกจากระบบ 401 · staff2 404 · admin 403 · reviewer 200 · Cache-Control no-store ✓");
+});
+test("TC-UI-1 result cards explain INVALID / ERROR / borderline WARN · Esc closes the image view", async ({ page }) => {
+  await login(page, "staff1");
+  expect(await submit(page, ["p10_w61.png", "p10_poison.png", "p45.png", "p90.png"])).toBe("");
+  await waitFinal(page, 4);
+  await page.goto("/results");
+  await page.locator('[data-testid=result-row][data-item="p90.png"]').getByRole("link", { name: "ดูชุด" }).click();
+  const card = (f: string) => page.locator(`[data-testid=batch-item][data-item="${f}"]`);
+  await expect(card("p10_w61.png").getByTestId("damage-label")).toContainText("ไม่ประเมิน");
+  await expect(card("p10_w61.png").getByTestId("status-note")).toContainText("61.0%");
+  await expect(card("p10_poison.png").getByTestId("status-note")).toContainText("3 ครั้ง");
+  await expect(card("p45.png").getByTestId("status-note")).toContainText("ก้ำกึ่ง");
+  await caption(page, "INVALID → ไม่ประเมิน + เหตุผล · ERROR → ลอง 3 ครั้ง · WARN ก้ำกึ่ง → มีคำอธิบาย ✓");
+  await card("p90.png").locator("img").click();
+  await expect(page.getByTestId("image-view")).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("image-view")).toHaveCount(0);
+  await caption(page, "คลิกรูป → ภาพขยาย · กด Esc → ปิด ✓");
 });
 test("TC-AUTH-1 health · 4 accounts log in · wrong password rejected", async ({ page, request }) => {
   const h = await request.get("/api/health");

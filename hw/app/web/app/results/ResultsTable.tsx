@@ -5,6 +5,7 @@ import StatusBadge from "@/components/StatusBadge";
 import DamageLabel from "@/components/DamageLabel";
 import PBar from "@/components/PBar";
 import Thumb from "@/components/Thumb";
+import StatusNote from "@/components/StatusNote";
 
 const FINAL = ["OK", "WARN", "ALERT", "INVALID", "ERROR"];
 
@@ -39,10 +40,10 @@ export default function ResultsTable({ rows, canOverride }: { rows: any[]; canOv
               <td>{r.unit}</td>
               <td>{r.urgent ? "ด่วน" : ""}</td>
               <td><StatusBadge s={r.status} /></td>
-              <td><DamageLabel label={r.label} conf={r.conf_pct} /></td>
+              <td><DamageLabel label={r.label} conf={r.conf_pct} status={r.status} /></td>
               <td>{r.original_status && r.original_status !== r.status ? <StatusBadge s={r.original_status} /> : r.original_status ?? ""}</td>
-              <td><PBar p={r.p_pct} /></td>
-              <td style={{ maxWidth: 320 }}>{r.summary_th ?? (r.error ? <span style={{ color: "#7b3fa0" }}>{r.error}</span> : "")}</td>
+              <td>{r.status === "INVALID" ? <span className="muted">–</span> : <PBar p={r.p_pct} />}</td>
+              <td style={{ maxWidth: 340 }}><StatusNote it={r} />{r.status !== "INVALID" && r.summary_th ? <div className="muted">{r.summary_th}</div> : null}</td>
               <td>{r.attempts}</td>
               <td style={{ fontSize: 12 }}>{r.upstream ?? ""}</td>
               <td><a className="btn-link" href={`/batches/${r.batch_id}`}>ดูชุด</a></td>
