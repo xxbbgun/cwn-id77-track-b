@@ -1,0 +1,179 @@
+{
+  "goal": "สร้างระบบ StormEye ครบชุด (แทร็ก B ข้อ 6 · ป้ายเครื่อง hw-77b-vhimlv · nonce vhimlv0njuff · SEED 621242227): เว็บ Next.js พอร์ต 3430 + PostgreSQL Outbox + Dispatcher + โหมดจำลอง nginx/mock-ai-0/1 ใน docker compose ใต้ hw/app/, ชุดเทรน LoRA Qwen3-VL-2B-Instruct ใต้ hw/app/ai/train/, Serving vLLM 2 GPU + NGINX ใต้ hw/app/ai/serve/, วัดคุณภาพ/loadgen/failover ใต้ hw/app/ai/{eval,loadgen}/, Live Dashboard ใต้ hw/app/dashboard/ และชุด Playwright ใต้ hw/test/e2e/",
+  "name": "stormeye",
+  "blocks": [
+    {
+      "id": "B01",
+      "title": "โครง Docker Compose 5 service + DB schema + seed บัญชี",
+      "size": "S",
+      "depends_on": [],
+      "skill": "cyolo",
+      "output": "hw/app/docker-compose.yml",
+      "done": "docker compose -p stormeye config ผ่าน · มี service web/db/nginx/mock-ai-0/mock-ai-1 · .env.example ครบ · schema.sql สร้างตารางและ seed 4 บัญชี",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · สร้าง hw/app/docker-compose.yml (name: stormeye) service: web (Next.js พอร์ต 3430, depends_on db healthy), db (postgres:16 + healthcheck), nginx (nginx:1.27 พอร์ต 8080, mount ./nginx/nginx.conf และ ./logs:/var/log/hw), mock-ai-0, mock-ai-1 · .env.example: AI_MODE=mock, AI_BASE_URL=http://nginx:8080, AI_API_KEY=hw-mock-key, AI_MODEL_TRAINED=stormeye, ENABLE_TEST_API=1, TEST_KEY=hw-test-key, BUG_MODE=0, MOCK_DELAY_MS=200, STUDENT_TAG=hw-77b-vhimlv, VAST_INSTANCE_ID=, DATABASE_URL · web/db/schema.sql ตามตาราง ER ใน DESIGN.md (users, sessions, batches, items, item_overrides, upstream_stats, system_state, sequence dispatch_seq) · seed staff1/U1, staff2/U2, reviewer1, admin1 รหัส Hw-test-pass (bcrypt) · ห้าม commit .env",
+      "difficulty": 1
+    },
+    {
+      "id": "B02",
+      "title": "โลโก้และภาพหัวเว็บ StormEye",
+      "size": "S",
+      "depends_on": [],
+      "skill": "image",
+      "output": "hw/app/web/public/logo.png",
+      "done": "logo.png (โลโก้ตาพายุ/ดาวเทียม flat สีน้ำเงิน-ส้ม พื้นโปร่งใส) และ hero.png ใช้ได้บนแถบนำทาง",
+      "detail": "สร้างโลโก้ StormEye: สัญลักษณ์ตาพายุหมุนผสมเลนส์ดาวเทียม สไตล์ flat โทนน้ำเงินเข้ม+ส้มเตือนภัย พื้นโปร่งใส 512x512 → hw/app/web/public/logo.png และภาพหัวเว็บ 1280x400 ภาพมุมสูงเมืองชายฝั่งหลังพายุ → hw/app/web/public/hero.png · ไม่มีตัวอักษรหรือแบรนด์จริง",
+      "difficulty": 1
+    },
+    {
+      "id": "B03",
+      "title": "โมดูลกติกา G1–G12 · R1–R4 · p_pct · วิเคราะห์ภาพ S/W · BUG_MODE",
+      "size": "M",
+      "depends_on": [
+        "B01"
+      ],
+      "skill": "review",
+      "output": "hw/app/web/lib/rules.ts",
+      "done": "unit test (vitest) ผ่านทุกค่าขอบใน TEST-DATA.md ทั้ง BUG_MODE=0 และพิสูจน์ว่า BUG_MODE=1 ผิดครบ 3 จุดตาม BUGS-SECRET.md",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · เขียน web/lib/rules.ts + web/lib/image.ts + tests: (1) image.ts ใช้ sharp อ่านไฟล์จริง → S=min(width,height), P=width*height, W=จำนวนพิกเซลที่ R>=230 && G>=230 && B>=230 (ใช้ .removeAlpha().raw()) · (2) parseAnswer(raw) ใช้ร่วมกับ ai/: JSON.parse(raw.text) ต้องมี label ∈ {damaged, undamaged} และ summary_th string ไม่งั้น answer=null → ERROR · conf=exp(sum(logprob ของ token ที่เป็นค่า label)) · conf_pct=floor(conf*100) · p_pct = label==='damaged' ? conf_pct : 100-conf_pct · summary_len = จำนวน code point หลัง trim · (3) statusOf({p_pct,S,W,P}): INVALID ถ้า W*100 > 60*P หรือ S < 100 · ไม่งั้น ALERT ถ้า p_pct>=70 · WARN ถ้า p_pct>=40 หรือ 35<=p_pct<=65 · ไม่งั้น OK (ลำดับ G7) · ใช้จำนวนเต็มเทียบเสมอ · (4) G1 1–30, G2 ≤5*1024*1024 bytes และ MIME/นามสกุล jpg/jpeg/png (ตรวจ magic bytes), G3 urgent ≤5, G6 retryAfter=max(60, ceil((P+n-200)/8)*60), G8 reason trim ≥10 code points, G9 okRate ปัดครึ่งขึ้น 1 ตำแหน่ง (คิดด้วยจำนวนเต็ม: round(ok*1000/den) แบบ half-up) หรือ NA, G10 red ถ้า okRate*10 < 500 · (5) BUG_MODE=1 เปิด 3 บั๊กเท่านั้น: R1 ALERT ใช้ p_pct>70 · R3 ใช้ W*100 >= 60*P · G6 รับเมื่อ P+n < 200 · ห้ามมีบั๊กอื่น · review: ตรวจไขว้ค่าขอบทุกจุดเทียบ hw/docs/REQUIREMENTS.md",
+      "difficulty": 2
+    },
+    {
+      "id": "B04",
+      "title": "Mock AI server (mock-ai-0/1) + NGINX โหมดจำลอง",
+      "size": "M",
+      "depends_on": [
+        "B01"
+      ],
+      "skill": "cyolo",
+      "output": "hw/app/mock-ai/server.mjs",
+      "done": "POST /v1/chat/completions ตอบรูปแบบเดียวกับ vLLM (ทั้ง non-stream และ stream SSE) · p72.png → label damaged conf_pct 72 · poison→500 · fail2→500 สองครั้งแรก · NGINX least_conn แจก 2 upstream และเขียนล็อก hw",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · Node server.mjs (ไม่ใช้ framework หนัก) รับ OpenAI chat completions: หา filename จาก header X-Item-Name (Dispatcher ส่งมา) · regex /^p(\\d{1,3})(?:_[^.]*)?\\./i → p_pct (cap 100) ไม่ตรง=10 · label=p_pct>=50?'damaged':'undamaged' · conf_pct=label==='damaged'?p_pct:100-p_pct · summary_th='สรุปจำลอง p'+p_pct · text = JSON.stringify ในรูป {\"label\": \"...\", \"summary_th\": \"...\"} (มีช่องว่างหลัง : และ ,) · logprobs.content ต้องมี token ของค่า label 2 ตัว (dam/aged หรือ und/amaged) โดยตั้ง logprob ตัวแรก=Math.log((conf_pct+0.5)/100) ตัวที่สอง=0 เพื่อให้ floor(exp(sum)*100)=conf_pct (conf_pct=0 ใช้ log(0.005)) · token อื่นใส่ logprob 0 · usage.completion_tokens จริง · stream:true ส่ง chunk ทีละ token แล้ว [DONE] · ชื่อไฟล์มี 'poison' → 500 ทุกครั้ง · 'fail2' → 500 ใน 2 ครั้งแรกต่อ X-Item-Id · sleep MOCK_DELAY_MS · ตรวจ Authorization Bearer · ตอบ header X-Upstream-Self · GET /health · nginx/nginx.conf (โหมดจำลอง): upstream least_conn mock-ai-0:8001, mock-ai-1:8002 max_fails=1 fail_timeout=30s · proxy_next_upstream error timeout non_idempotent http_500?=ห้าม (ต้องไม่ retry 500 เพื่อให้ G5 นับ attempts ถูก) · proxy_buffering off · log_format hw '$request_id|$msec|$upstream_addr|$upstream_response_time|$request_time|$status|$request_method|$uri|hw-77b-vhimlv' · access_log /var/log/hw/nginx_access.log hw · add_header X-Request-Id/X-Upstream always · proxy_set_header X-Request-Id $request_id · client_max_body_size 32m",
+      "difficulty": 2
+    },
+    {
+      "id": "B05",
+      "title": "Outbox Dispatcher (G4 4:1 · G5 retry · telemetry)",
+      "size": "M",
+      "depends_on": [
+        "B01",
+        "B03"
+      ],
+      "skill": "review",
+      "output": "hw/app/web/dispatcher/index.ts",
+      "done": "ชุด 30 รายการได้สถานะสุดท้ายใน 60 วินาที · ลำดับ data-seq ผ่าน V9 · fail2 attempts=3 ได้ผล · poison ERROR attempts=3 · upstream_stats นับต่อ X-Upstream",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · Dispatcher ทำงานใน process ของ web (instrumentation.ts) ด้วย worker 4–8 ตัวพร้อมกัน · pick ใน transaction: SELECT ... FOR UPDATE SKIP LOCKED · กติกา G4: อ่าน system_state.urgent_streak; ถ้ามีปกติรออยู่และ streak>=4 → หยิบปกติ (streak=0) · ไม่งั้นหยิบด่วนก่อน (streak+1) · หยิบปกติแล้ว streak=0 · ในกลุ่มเรียงตาม created_at, id · data-seq=nextval(dispatch_seq) เฉพาะครั้งแรกที่หยิบ · ส่ง POST {AI_BASE_URL}/v1/chat/completions (model = AI_MODEL_TRAINED, system prompt+user ตาม hw/results/train/prompt.md, ภาพ resize เป็น 384px base64, headers Authorization, X-Item-Name, X-Item-Id) timeout 60s · ไม่ใช่ 200/timeout/parse ไม่ได้ → attempts+1 กลับ QUEUED (ไม่เกิน 3 รวม) ครบ 3 → ERROR · สำเร็จ → บันทึก raw, answer, p_pct, label, summary_th, request_id, upstream แล้วคำนวณ status ด้วย rules.ts (ใช้ S/W/P ที่คำนวณตอนรับไฟล์) · อัปเดต upstream_stats (count, last_ok_at, last_fail_at) · รองรับ paused จาก POST /api/test/dispatcher · review: พิสูจน์ G4 ด้วย test หยุด→ปกติ10+ด่วน5+5→เปิด",
+      "difficulty": 2
+    },
+    {
+      "id": "B06",
+      "title": "API routes: auth · submit · results · override · report/CSV · telemetry · test API · health",
+      "size": "L",
+      "depends_on": [
+        "B01",
+        "B03"
+      ],
+      "skill": "yolo",
+      "output": "hw/app/web/app/api/health/route.ts",
+      "done": "GET /api/health → 200 {status:'ok'} · POST /api/batches ปฏิเสธทั้งชุดตาม G1–G3/G6 (429 + Retry-After) · override เฉพาะ reviewer · /api/report และ CSV ตาม G9–G11 · สิทธิ์ G12 (403 หรือ redirect /login)",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · Next.js App Router (TypeScript) · session cookie httpOnly · POST /api/login · POST /api/batches (multipart files[], urgent) เฉพาะ staff: ตรวจ G1 G2 G3 ก่อน แล้ว G6 ใน transaction (pg_advisory_xact_lock) นับ items ปกติ QUEUED+PROCESSING ทั้งระบบ · เก็บไฟล์ใน volume หรือ bytea · คำนวณ S/W/P ตอนรับ · ผิดข้อใด → ไม่บันทึกอะไรเลย · GET /api/items (staff เห็นเฉพาะ unit ตัวเอง, reviewer ทุก unit, admin 403) · POST /api/items/:id/override (reviewer เท่านั้น · reason trim ≥10 · เก็บ original_status, by, at, reason ใน item_overrides) · GET /api/batches/:id/summary (นับต่อสถานะ + top3 summary_th ตาม p_pct desc, tie data-seq asc) · GET /api/report?date=YYYY-MM-DD (Asia/Bangkok ตามเวลาส่ง · ใช้สถานะหลังแก้ · total=OK+WARN+ALERT+INVALID+ERROR) · GET /api/report.csv header date,unit,total,ok,warn,alert,invalid,error,ok_rate · GET /api/telemetry (admin + reviewer? ตาม G12: admin เท่านั้น) · POST /api/test/reset และ /api/test/dispatcher (ต้อง ENABLE_TEST_API=1 และ X-Test-Key)",
+      "difficulty": 3
+    },
+    {
+      "id": "B07",
+      "title": "หน้าเว็บทุกหน้า + data-testid + batch-summary + build-stamp",
+      "size": "L",
+      "depends_on": [
+        "B02",
+        "B06"
+      ],
+      "skill": "yolo",
+      "output": "hw/app/web/app/layout.tsx",
+      "done": "/login /submit /results /batches/[id] /report /telemetry มี data-testid และ attribute ครบตาม DESIGN.md · /results ไม่แบ่งหน้า ใหม่อยู่บน · build-stamp ทุกหน้า",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · หน้าและ testid ตามตาราง 'ข้อกำหนดของเว็บเพื่อการตรวจ' ใน DESIGN.md ทุกตัว: login-username/password/submit/error · submit-files (multiple) · submit-urgent · submit-send · submit-error (แสดงข้อความและ Retry-After เมื่อ 429) · result-row พร้อม data-item (ชื่อไฟล์) data-unit data-urgent data-status data-original-status data-seq data-attempts data-upstream data-request-id + แสดง p_pct, summary_th · override-open (เห็นเฉพาะ reviewer) → dialog override-status/reason/submit/error · /batches/[id] มี data-testid=\"batch-summary\" (จำนวนต่อสถานะ + summary_th 3 อันดับ) และหลังส่งชุด redirect ไปหน้านี้ · /report: report-date (default วันนี้ Asia/Bangkok) report-row (data-unit data-ok-rate data-alert red/none data-total data-n-ok ... data-n-error) report-export-csv · /telemetry: telemetry-pending, upstream-row (data-upstream data-state up/down data-count) · build-stamp ท้ายทุกหน้า: STUDENT_TAG · AI_MODE · short commit (GIT_SHA build arg) · VAST_INSTANCE_ID ในโหมด gpu · เวลา UTC ของเซิร์ฟเวอร์ · UI ภาษาไทย สีสถานะ OK เขียว WARN เหลือง ALERT แดง INVALID เทา ERROR ม่วง · auto-refresh 2 วินาที",
+      "difficulty": 3
+    },
+    {
+      "id": "B08",
+      "title": "เตรียมข้อมูล: prepare_data.py · split.json · DATA-CARD · prompt.md",
+      "size": "M",
+      "depends_on": [
+        "B01"
+      ],
+      "skill": "cyolo",
+      "output": "hw/app/ai/train/prepare_data.py",
+      "done": "ได้ train 4,000 (2,000/label) และ val 500 (250/label) · split.json มี {id, sha256} · ไม่มี sha ซ้ำกับ hidden manifest และไม่มีจากลำดับต้องห้าม · train.jsonl/val.jsonl พร้อม target",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · ดาวน์โหลด parquet data/train-00000-of-00001-662258fe8a4f018c.parquet ของ jonathan-roberts1/Satellite-Images-of-Hurricane-Damage (10,000 แถว · image{bytes,path} · label 0=damaged 1=undamaged · JPEG 128x128) · id = 'r'+เลขแถว 5 หลัก (r00000–r09999) · rank แยกตาม label ตามลำดับแถว เริ่ม 1 · train = rank 401–2400 · val = rank 2401–2650 · ห้ามแตะ rank 1–400 และ ≥2651 · sha256 = ของ image bytes ดิบ · เขียน ~/hw/results/train/split.json {train:[{id,sha256}],val:[...]} · ถ้ามี --manifest ให้ assert ไม่มี sha ซ้ำกับ hidden (ตรวจแล้วจริง: hidden 200 ภาพมาจาก rank ต้องห้ามทั้งหมด และ sha ซ้ำ 5 คู่ในชุดอยู่ในโซนเดียวกันเท่านั้น) · target = '{\"label\": \"<damaged|undamaged>\", \"summary_th\": \"<แม่แบบ>\"}' แม่แบบเลือกด้วย int(sha256(f'621242227:{id}')[:8],16)%4 จากชุดใน hw/results/train/prompt.md · เขียน DATA-CARD.md (จำนวนต่อ label ต่อ split · วิธีสร้าง summary_th · license CC BY 4.0) · ใช้ system/user prompt จาก prompt.md ชุดเดียวกันทุกที่ (ai/common/prompt.py เป็นแหล่งเดียว + parse_answer() ภาษา Python ที่ให้ผลตรงกับ rules.ts)",
+      "difficulty": 2
+    },
+    {
+      "id": "B09",
+      "title": "เทรน LoRA DDP 2 GPU + time guard + log + วัด validation",
+      "size": "L",
+      "depends_on": [
+        "B08"
+      ],
+      "skill": "review",
+      "output": "hw/app/ai/train/train_lora.py",
+      "done": "dry-run บน CPU/ข้อมูล 16 แถวผ่าน · torchrun 2 GPU เขียน train-log.csv ทุก step, val-log.csv ทุก epoch, curves.png, train-config.json, model-card.json, adapter ใน ~/hw/results/train/weights/ · หยุดเองก่อน 40 นาที",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · transformers 5 + peft · Qwen3VLForConditionalGeneration bf16 · LoRA r=16 alpha=32 dropout 0.05 target เฉพาะ language model (q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj ของ model.language_model) เพื่อให้ vLLM --enable-lora โหลดได้ · ไม่ใช้ warmup_ratio ใช้ warmup_steps · ไม่ตั้ง HF_HUB_OFFLINE · seed 621242227 ทุกไลบรารี · ภาพ resize 384 · loss เฉพาะ token ของคำตอบ · global batch 16 (4/GPU x grad_accum 2) · lr 2e-4 cosine · epochs 3 · time guard: หยุดเมื่อเวลารวมเกิน 35 นาที แล้ว finalize · ทุก optimizer step เขียน tag,ts_utc,step,epoch,train_loss,lr,gpu_mem_mb · จบแต่ละ epoch: val_loss + val f1_damaged (greedy, max_new_tokens 128, parse เหมือนระบบ, JSON พัง = ผิด) เขียน tag,ts_utc,epoch,step,val_loss,val_metric · เก็บ adapter ที่ val f1 ดีที่สุด → selected_checkpoint · train-config.json ตาม README (tag, base_model, method lora, seed, epochs, batch_size, learning_rate, image_size 384, lora_rank 16, gpus 2, selected_checkpoint) · eval_val.py: ยิง val 500 ภาพผ่าน http://127.0.0.1:8080 (NGINX) ทั้ง model baseline และ stormeye → val_predictions.jsonl ตาม schema (มี truth) · review: ตรวจว่าไม่มีภาพนอก split.json ถูกใช้ และ ts ทุกบรรทัดอยู่ในช่วง train",
+      "difficulty": 3
+    },
+    {
+      "id": "B10",
+      "title": "Serving vLLM 2 GPU + NGINX c1/c2/c3 + สคริปต์เปิด/ปิด",
+      "size": "M",
+      "depends_on": [
+        "B08"
+      ],
+      "skill": "cyolo",
+      "output": "hw/app/ai/serve/nginx.conf",
+      "done": "serve_c3.sh เปิด vLLM GPU0:8001 GPU1:8002 (--enable-lora --lora-modules stormeye=<adapter>) + NGINX 8080 · c1/c2 configs · stop_all.sh เคลียร์ VLLM::EngineCore · ตรวจ API key ที่ NGINX",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · vllm serve Qwen/Qwen3-VL-2B-Instruct --port 8001/8002 (CUDA_VISIBLE_DEVICES=0/1) --enable-lora --lora-modules stormeye=$ADAPTER --max-lora-rank 16 --max-model-len 4096 --gpu-memory-utilization 0.90 --limit-mm-per-prompt '{\"image\":1}' --max-logprobs 1 · c1: GPU0 --max-num-seqs 1 (nginx_c1.conf upstream 8001 เท่านั้น) · c2: GPU0 --max-num-seqs 256 (nginx_c2.conf) · c3: 2 replica --max-num-seqs 256 (nginx.conf) · NGINX: least_conn · server 127.0.0.1:8001 max_fails=1 fail_timeout=30s · 127.0.0.1:8002 เหมือนกัน · proxy_buffering off · proxy_next_upstream error timeout non_idempotent · log_format hw ตาม README ลงท้าย hw-77b-vhimlv · access_log /root/hw/results/serving/nginx_access.log hw · error_log /root/hw/results/serving/nginx_error.log warn · add_header X-Request-Id/X-Upstream always · client_max_body_size 32m · ตรวจ Bearer ด้วย include /etc/nginx/hw_apikey.conf (สร้างจาก env ตอนรัน ไม่ commit) · ไฟล์ conf ที่ commit ใช้ <AI_API_KEY> · wait_ready.sh รอ /health ทั้ง 2 พอร์ต · stop_all.sh: pkill -f 'vllm serve' และ VLLM::EngineCore แล้วรอ nvidia-smi ว่าง",
+      "difficulty": 2
+    },
+    {
+      "id": "B11",
+      "title": "วัดคุณภาพชุดลับ + loadgen + failover + summary + Live Dashboard",
+      "size": "M",
+      "depends_on": [
+        "B08",
+        "B10"
+      ],
+      "skill": "cyolo",
+      "output": "hw/app/ai/loadgen/loadgen.py",
+      "done": "run_hidden.py เขียน baseline_predictions.jsonl/predictions.jsonl 200 บรรทัดตาม ORDER concurrency 4 · loadgen.py c1/c2/c3 N=1,2,4,...,512 หยุดเมื่อไม่ผ่าน 2 ขั้นติด · failover.py 90 วินาที kill 8002 ที่วินาที 30 · summarize.py คำนวณ summary.json แบบ nearest-rank · dashboard 1280x720 4 ช่อง + capture ทุก 20 วินาที",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · ORDER = sorted(ids, key=sha256(f'vhimlv0njuff:{id}')) จาก manifest.csv (id ไม่มีนามสกุล ไฟล์คือ hidden_eval/<id>.jpg) · run_hidden.py --model baseline|trained: 1 คำขอ/รายการ ผ่าน http://127.0.0.1:8080 เท่านั้น · concurrency 4 · timeout 60s · non-stream · บันทึก tag,id,model,request_id(X-Request-Id),x_upstream(X-Upstream),t_send,t_recv (ISO ms Z),status,raw{text,logprobs(เฉพาะ token ของค่า label),completion_tokens},answer{label,p_pct,summary_len}|null,error · ห้าม retry · เขียนแบบ append ลง ~/hw/results/quality/ ขณะรัน · loadgen.py: closed-loop think 0 · stream true · stream_options include_usage · user u request j ใช้ ORDER[(u+j)%200] · warm-up 10s + วัด 60s ต่อขั้น · t_first = chunk แรกที่ content ไม่ว่าง · error: ไม่ใช่ 200, timeout 60s ถึง chunk สุดท้าย, ขาดก่อน [DONE] (stream_broken), completion_tokens<2 · SLO ttft p95 ≤2000 · speed p5 ≥15.0 · error<1% · บันทึกทุกคำขอลง loadgen_raw.jsonl (config,n,run,user,item_id,level_start,t_start,t_first,t_end,completion_tokens,stream_broken,...) · failover.py: N_f=max(1,floor(cap_c3*0.5)) 90s ที่วินาที 30 kill vLLM 8002 → failover_timeline.json · summarize.py สร้าง summary.json ตามนิยาม hw_checker (คำขอที่ t_start ใน [start+10,start+70) · percentile xs[ceil(q*n)-1]) · recompute_val.py คิด f1/recall/precision 3 ตำแหน่งจาก val_predictions.jsonl · dashboard/ (Node+HTML 1280x720): ช่อง Vast Instances (ภาพล่าสุดจาก Playwright storage state นอก repo, ฉีด CSS เบลออีเมล/ยอดเงิน/API key), nvidia-smi ผ่าน SSH tunnel ทุก ≤5s, กราฟ train/val loss + val f1, eval progress ต่อ upstream · มุมจอ UTC, nonce, short sha ของ ~/evidence, phase · capture.mjs จับ JPEG q70 ทุก 20s ชื่อ train_0001.jpg/eval_0001.jpg แล้ว scp ขึ้น ~/evidence/evidence/live/timelapse/frames/ ทันที",
+      "difficulty": 2
+    },
+    {
+      "id": "B12",
+      "title": "รวมระบบ + ทดสอบโหมดจำลองจาก clone ใหม่",
+      "size": "M",
+      "depends_on": [
+        "B04",
+        "B05",
+        "B07",
+        "B09",
+        "B11"
+      ],
+      "skill": "cyolo",
+      "output": "hw/app/TEST.md",
+      "done": "clone ใหม่ → cp .env.example .env → docker compose up -d --build → /api/health 200 ภายใน 600s · ชุด 30 รายการเสร็จใน 60s · V15 สอง upstream · V16 stop mock-ai-1 แล้ว 20 รายการไม่มี ERROR · run_hidden/loadgen ยิง mock ผ่าน nginx ได้",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · รวมทุกบล็อก แก้ integration bug · ทดสอบ smoke ทุกข้อ V1–V17 แบบ manual/script แล้วบันทึกผลลง hw/app/TEST.md · ตรวจว่าไม่มี secret ใน repo (git grep github_pat_, VAST, hw_apikey) · ซ้อม ai/ กับ mock: python ai/eval/run_hidden.py --base-url http://127.0.0.1:8080 กับไฟล์ fixtures",
+      "difficulty": 2
+    },
+    {
+      "id": "B13",
+      "title": "ชุด Playwright e2e ของ Test Case + GIF",
+      "size": "M",
+      "depends_on": [
+        "B12"
+      ],
+      "skill": "yolo",
+      "output": "hw/test/e2e/stormeye.spec.ts",
+      "done": "สคริปต์ครอบ TC ขั้นต่ำของโจทย์ 19 ข้อ (TC-R1-1..6, TC-R2-1..3, TC-R3-1..3, TC-R4-1..3, TC-PRI-1/2, TC-SUM-1, TC-MOCK-1) + TC ของ G1–G12 · fixtures สร้างด้วย make_fixtures.py · บันทึกวิดีโอแล้วแปลงเป็น GIF 10fps กว้าง 960 ≤3MB ≤20s ที่ hw/evidence/gif/TC-*.gif",
+      "detail": "ค่าคงที่: STUDENT_TAG=hw-77b-vhimlv · nonce=vhimlv0njuff · SEED=621242227 · base model Qwen/Qwen3-VL-2B-Instruct · LoRA served name 'stormeye' · image_size 384 (ขยายภาพ 128px→384px ด้วย bicubic) · max_tokens 128 · temperature 0 · logprobs true · top_logprobs 1 · อ่านสเปกจาก hw/docs/REQUIREMENTS.md และ hw/docs/DESIGN.md ก่อนเขียนโค้ด และยึดตามนั้น · @playwright/test · baseURL http://127.0.0.1:3430 · ก่อนแต่ละ TC เรียก POST /api/test/reset · fixtures (PIL): ภาพเทา (128,128,128) 128x128 ชื่อ p39.png ฯลฯ · PNG 100x100 แถวบนสีขาว 59/60/61 แถว ชื่อ p10_w59.png ฯลฯ · ภาพเทา 99x128/100x128/101x128 · p90_w61.png · p90 ขนาด 99x128 · ไฟล์ 5,242,880 และ 5,242,881 ไบต์ · 31 ไฟล์ · house.png · ตรวจผลจาก attribute data-status ของ result-row ตาม data-item · TC-SUM-1 ตรวจ batch-summary · ใช้ video: 'on' แล้ว ffmpeg แปลง GIF (fps=10, scale=960:-1, palettegen) · เขียนผลรายข้อเป็น JSON สำหรับ TEST-REPORT.md",
+      "difficulty": 2
+    }
+  ]
+}

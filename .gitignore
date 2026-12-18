@@ -1,0 +1,25 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+*.storage-state.json
+storage-state*.json
+vast-state*.json
+**/nginx/apikey.conf
+**/api_key*.conf
+# data / weights
+hidden_eval/
+**/weights/
+*.safetensors
+*.tar.gz
+hw/app/ai/train/data/
+hw/app/ai/train/runs/
+# node / python
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.venv/
+# app logs (mock mode)
+hw/app/logs/*.log
+.DS_Store
