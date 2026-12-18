@@ -10,7 +10,7 @@
 - **เว็บ StormEye (โหมดจำลอง) พร้อมใช้งาน**
   - รับภาพดาวเทียมเป็นชุด จัดคิวด่วน/ปกติ 4 : 1 (Outbox + Dispatcher) ส่งผ่าน NGINX ไปตัวประมวลผล 2 ตัว และตัดสินสถานะตามกติกา R1–R4 / G1–G12 (วัดเมฆและขนาดภาพจากภาพจริง)
   - มีหน้าสรุปชุด (`batch-summary`) การแก้ผล รายงานรายวัน CSV สิทธิ์ตามบทบาท และหน้าสถานะระบบ
-  - **Playwright ผ่าน 41/41** ในโหมดจำลอง (commit `c3d58fb`) พร้อม GIF ทุกข้อ · Test Plan ล่าสุดมี 48 ข้อ: TODO(TEST-REPORT.md รอบ 48 TC)
+  - **Playwright ผ่าน 48/48** ในโหมดจำลอง (commit `22a40a2` · flaky 0 · 190 วินาที) พร้อม GIF ทุกข้อ ([TEST-REPORT.md](test/TEST-REPORT.md))
   - ชุดทดสอบจับบั๊กที่ฝังไว้ได้ **3/3** (`BUG_MODE=1`: TC-R1-5 · TC-R3-2 · TC-G6-2)
   - Test Plan ผ่านการตรวจไขว้จาก CLI ค่ายอื่น (Codex · OpenAI) ([PLAN-REVIEW.md](test/PLAN-REVIEW.md))
 - **เทรนและเปิดบริการบน GPU 2 ใบ:** TODO(Runbook บน Modal sandbox `TODO(modal_instance_start.json)`)
@@ -46,8 +46,8 @@
 | รายงานผลการสร้างด้วยทีม AI | [plan/REPORT.md](plan/REPORT.md) | 🟡 โครง · รอ ledger | – |
 | ล็อก agent-team (board · state · ledger) | `hw/agent-team/` | ⏳ ว่าง | TODO(export จาก container) |
 | พรอมต์ที่ใช้จริง | [PROMPTS.md](PROMPTS.md) | 🟡 B3 ยังเป็น placeholder · ยังไม่มีขั้น M/C/D/E | – |
-| โค้ดระบบ (web · dispatcher · mock-ai · nginx · ai/) | [app/](app/) | ✅ commit `cbe363c` (+ แก้ UI ค้างอยู่) | `cd hw/app && cp .env.example .env && docker compose up -d --build` → `GET :3430/api/health` = 200 ภายใน 600 s |
-| Live Training Dashboard | `hw/app/dashboard/` | ⏳ ว่าง | – |
+| โค้ดระบบ (web · dispatcher · mock-ai · nginx · ai/) | [app/](app/) | ✅ commit `cbe363c` · แก้หลังทดสอบใน `c3d58fb` · `22a40a2` | `cd hw/app && cp .env.example .env && docker compose up -d --build` → `GET :3430/api/health` = 200 ภายใน 600 s |
+| Live Training Dashboard | [app/dashboard/](app/dashboard/) | ✅ commit `6064f65` (probe Modal sandbox + capture) | `python hw/app/dashboard/server.py` |
 
 ### ระยะ M · C · เทรนและ Serving (Modal Sandbox 2 GPU)
 
@@ -74,12 +74,12 @@
 
 | สิ่งส่งมอบ | path | สถานะ | วิธีตรวจ |
 |---|---|---|---|
-| Charter · ผลสำรวจ | [test/CHARTERS.md](test/CHARTERS.md) · [test/EXPLORATION.md](test/EXPLORATION.md) | 🟡 ยังไม่ commit | – |
-| Test Plan ≥ 30 TC · trace · Exit Criteria | [test/TEST-PLAN.md](test/TEST-PLAN.md) | 🟡 48 E2E + นอก E2E · ยังไม่ commit | – |
-| ตรวจไขว้โดย Codex | [test/PLAN-REVIEW.md](test/PLAN-REVIEW.md) · `test/evidence/plan-review/` | 🟡 ยังไม่ commit | – |
-| Playwright + GIF ทุก TC | [test/e2e/](test/e2e/) · [evidence/gif/](evidence/gif/) · [test/TEST-REPORT.md](test/TEST-REPORT.md) | ✅ 41/41 · ⏳ รอบ 48 TC | `cd hw/test/e2e && npx playwright test` |
-| ล่าบั๊ก BUG_MODE=1 | `test/BUG-HUNT.md` · `test/evidence/bughunt/` | 🟡 มีผลรัน · ยังไม่มี BUG-HUNT.md | 3/3 ไม่ผ่านตามที่ตั้งใจ |
-| ตรวจ secret ทุก branch | [test/check_secrets.sh](test/check_secrets.sh) | 🟡 ยังไม่ commit | `bash hw/test/check_secrets.sh` → `RESULT clean` |
+| Charter · ผลสำรวจ | [test/CHARTERS.md](test/CHARTERS.md) · [test/EXPLORATION.md](test/EXPLORATION.md) | ✅ Charter 5 ใบ · probe 25 ข้อ (`22a40a2`) | – |
+| Test Plan ≥ 30 TC · trace · Exit Criteria | [test/TEST-PLAN.md](test/TEST-PLAN.md) | ✅ 48 E2E + นอก E2E 7 ข้อ · trace FR 23 · BR 20 · NFR 13 (`22a40a2`) | – |
+| ตรวจไขว้โดย Codex | [test/PLAN-REVIEW.md](test/PLAN-REVIEW.md) · `test/evidence/plan-review/` | ✅ PR-1…PR-8 (`22a40a2`) | – |
+| Playwright + GIF ทุก TC | [test/e2e/](test/e2e/) · [evidence/gif/](evidence/gif/) · [test/TEST-REPORT.md](test/TEST-REPORT.md) | ✅ 48/48 · GIF 48 ไฟล์ | `cd hw/test/e2e && npx playwright test` |
+| ล่าบั๊ก BUG_MODE=1 | [test/BUG-HUNT.md](test/BUG-HUNT.md) · `test/evidence/bughunt/` | ✅ 3/3 ไม่ผ่านตามที่ตั้งใจ · อีก 45 ผ่าน | `BUG_MODE=1` |
+| ตรวจ secret ทุก branch | [test/check_secrets.sh](test/check_secrets.sh) | ✅ `RESULT clean` (รันซ้ำก่อน push ทุกครั้ง และหลังปิดงาน) | `bash hw/test/check_secrets.sh` → `RESULT clean` |
 
 ### ระยะ E · ส่งมอบ
 
@@ -91,14 +91,14 @@
 
 ## 3. ตาราง User Story → Requirement → Test Case → ผล
 
-ที่มา: REQUIREMENTS ข้อ 4 · TEST-PLAN ข้อ 4.1–4.3 · ผลจาก TEST-REPORT (รอบ 41/41 · 2026-12-18T19:14Z) · TC ที่เพิ่มหลังรอบนั้น (TC-G1-3 · TC-G4-2 · TC-G8-2 · TC-G9-2 · TC-MOCK-4 · TC-ANS-1 · TC-UI-1 ฯลฯ) รอผลรอบใหม่
+ที่มา: REQUIREMENTS ข้อ 4 · TEST-PLAN ข้อ 4.1–4.3 · ผลจาก TEST-REPORT (รอบ 48/48 · commit `22a40a2`)
 
 | User Story | ลำดับ | Requirement | Test Case หลัก | ผล |
 |---|---|---|---|---|
-| US-01 ส่งภาพเป็นชุด | Must | FR-02 · FR-03 · BR-G1 | TC-G1-1 · TC-G1-2 · TC-G1-3 | ✅ G1-1/2 ผ่าน · TC-G1-3 TODO(TEST-REPORT) |
+| US-01 ส่งภาพเป็นชุด | Must | FR-02 · FR-03 · BR-G1 | TC-G1-1 · TC-G1-2 · TC-G1-3 | ✅ 3/3 |
 | US-02 ตรวจชนิดและขนาดไฟล์ | Must | FR-03 · BR-G2 | TC-G2-1 · TC-G2-2 · TC-G2-3 | ✅ 3/3 |
 | US-03 ส่งชุดด่วน | Must | FR-02 · FR-03 · BR-G3 | TC-G3-1 · TC-G3-2 | ✅ 2/2 |
-| US-04 ลำดับ 4 : 1 | Must | FR-04 · BR-G4 | TC-G4-1 · TC-G4-2 | ✅ G4-1 · TC-G4-2 TODO(TEST-REPORT) |
+| US-04 ลำดับ 4 : 1 | Must | FR-04 · BR-G4 | TC-G4-1 · TC-G4-2 | ✅ 2/2 |
 | US-05 บอกให้รอเมื่อคิวเต็ม | Must | FR-03 · FR-14 · BR-G6 | TC-G6-1 · TC-G6-2 | ✅ 2/2 |
 | US-06 ผลเสียหายและสรุปไทย | Must | FR-05 · FR-06 · FR-09 · FR-23 · BR-ANS | TC-MOCK-3 · TC-ANS-1 · TC-AI-1/2 · TC-GPU-1 | ✅ MOCK-3 · ⏳ GPU TODO(E2E.md) |
 | US-07 สรุปของชุด | Must | FR-10 · BR-SUM | TC-SUM-1 · TC-SUM-2 | ✅ 2/2 |
@@ -108,17 +108,17 @@
 | US-11 เมฆบัง | Must | FR-07 · BR-R3 | TC-R3-1…3 | ✅ 3/3 |
 | US-12 ภาพเล็กเกิน | Must | FR-07 · BR-R4 | TC-R4-1…3 | ✅ 3/3 |
 | US-13 ลำดับสถานะ | Must | FR-07 · BR-G7 | TC-PRI-1 · TC-PRI-2 | ✅ 2/2 |
-| US-14 แก้ผล | Must | FR-11 · BR-G8 · BR-G12 | TC-G8-1 · TC-G8-2 | ✅ G8-1 · TC-G8-2 TODO(TEST-REPORT) |
-| US-15 เห็นเฉพาะพื้นที่ตัวเอง | Must | FR-01 · FR-09 · FR-16 · BR-G12 | TC-G12-1 · TC-G12-2 · TC-AUTH-1 | ✅ G12-1 · AUTH-1 · TC-G12-2 TODO(TEST-REPORT) |
+| US-14 แก้ผล | Must | FR-11 · BR-G8 · BR-G12 | TC-G8-1 · TC-G8-2 | ✅ 2/2 |
+| US-15 เห็นเฉพาะพื้นที่ตัวเอง | Must | FR-01 · FR-09 · FR-16 · BR-G12 | TC-G12-1 · TC-G12-2 · TC-AUTH-1 | ✅ 3/3 |
 | US-16 ผู้ตรวจทานดูทุกพื้นที่ | Must | FR-09 · FR-12 · FR-16 · BR-G12 | TC-G12-1 · TC-G9-1 | ✅ |
 | US-17 หน้า telemetry | Must | FR-14 · FR-15 · FR-16 · BR-G12 | TC-LB-1 · TC-LB-2 · TC-AUTH-1 | ✅ 3/3 |
-| US-18 รายงานรายวัน | Must | FR-12 · BR-G9 | TC-G9-1 · TC-G9-2 | ✅ G9-1 · TC-G9-2 TODO(TEST-REPORT) |
-| US-19 อัตราปกติและสีแดง | Must | FR-12 · BR-G9 · BR-G10 | TC-G10-1 | ✅ (รอบใหม่เพิ่มค่าเหนือเส้นตาม PR-3: TODO(TEST-REPORT)) |
+| US-18 รายงานรายวัน | Must | FR-12 · BR-G9 | TC-G9-1 · TC-G9-2 | ✅ 2/2 |
+| US-19 อัตราปกติและสีแดง | Must | FR-12 · BR-G9 · BR-G10 | TC-G10-1 | ✅ (รวมค่าเหนือเส้น 66.7 ตาม PR-3) |
 | US-20 CSV | Should | FR-13 · BR-G11 | TC-G11-1 | ✅ 1/1 |
 | US-21 ลองซ้ำ | Must | FR-08 · FR-19 · BR-G5 | TC-G5-1 | ✅ 1/1 |
 | US-22 คำตอบเร็ว | Must | FR-22 · NFR-01 · NFR-02 · NFR-03 | TC-GPU-1 · `summary.json` | ⏳ TODO(summary.json) |
 | US-23 ความแม่นของโมเดล | Must | FR-23 · NFR-04 · NFR-05 · NFR-06 · NFR-13 | TC-AI-1 · TC-AI-2 · `COMPARE.md` | ⏳ TODO(COMPARE.md · hw_checker) |
-| US-24 ปกป้องข้อมูลและ key | Must | FR-05 · FR-22 · NFR-09 · NFR-10 | TC-SEC-1 · TC-G12-2 | 🟡 TODO(check_secrets.sh ทุก branch หลังปิดงาน) |
+| US-24 ปกป้องข้อมูลและ key | Must | FR-05 · FR-22 · NFR-09 · NFR-10 | TC-SEC-1 · TC-G12-2 | ✅ TC-SEC-1 `RESULT clean` · TC-G12-2 · 🟡 รันซ้ำหลังปิดงาน |
 | US-25 เช่าเครื่องครั้งเดียว | Should | NFR-06 · NFR-10 | `instances_empty.txt` · cost.md | ⏳ TODO(modal_billing.csv) |
 | US-26 Failover | Could | FR-14 · FR-22 · NFR-11 | TC-LB-2 (จำลอง) · TC-GPU-2 | ✅ จำลอง · ⏳ GPU TODO(failover_timeline.json) |
 
@@ -126,9 +126,9 @@
 
 | เรื่อง | ผล | หลักฐาน |
 |---|---|---|
-| E2E `BUG_MODE=0` | **41/41 ผ่าน** · flaky 0 · 148 s (Exit Criteria ใหม่ EC-1 ต้อง 48/48: TODO(TEST-REPORT)) | [TEST-REPORT.md](test/TEST-REPORT.md) · [e2e-results.json](test/evidence/e2e-results.json) |
+| E2E `BUG_MODE=0` | **48/48 ผ่าน** · flaky 0 · skipped 0 · 190 s (EC-1 ✅) | [TEST-REPORT.md](test/TEST-REPORT.md) · [e2e-results.json](test/evidence/e2e-results.json) |
 | vitest | 44/44 ผ่าน | TEST-REPORT.md |
-| `BUG_MODE=1` | จับได้ 3/3 (R1 · R3 · G6) | [bugmode-run.txt](test/evidence/bugmode-run.txt) · `BUG-HUNT.md` TODO |
+| `BUG_MODE=1` | จับได้ 3/3 (R1 · R3 · G6) | [BUG-HUNT.md](test/BUG-HUNT.md) · [bughunt-run.txt](test/evidence/bughunt/bughunt-run.txt) |
 | ตรวจไขว้ Test Plan | Codex CLI (OpenAI) · PR-1…PR-8 มีผลการแก้ครบ | [PLAN-REVIEW.md](test/PLAN-REVIEW.md) |
 | สำรวจ | Charter 5 ใบ | [EXPLORATION.md](test/EXPLORATION.md) |
 
@@ -148,7 +148,7 @@
 | # | เรื่อง | ผลกระทบ | ทางแก้ |
 |---|---|---|---|
 | 1 | ระยะ M/C บน GPU ยังไม่ได้รัน | NFR-01…06 · 11 ยังไม่มีผล | Runbook บน Modal |
-| 2 | `hw/app/dashboard/` ว่าง | ไม่มี Live Dashboard / timelapse | ทำก่อนรัน GPU |
+| 2 | ~~`hw/app/dashboard/` ว่าง~~ ✅ `6064f65` | – | – |
 | 3 | `hw/agent-team/` ว่าง · PROMPTS B3 placeholder | หลักฐานระยะ B3 ไม่ครบ | export ล็อกจาก container |
 | 4 | ~~ยังไม่มีโค้ดที่เขียน `model-card.json`~~ ✅ `hw/app/ai/train/write_model_card.py` (เรียกใน teardown หลัง tar · ทดสอบ sha256 ตรงกับ `shasum` แล้ว) | – | – |
 | 5 | TODO(หลังได้ผล) | | |
