@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import StatusBadge from "@/components/StatusBadge";
+import DamageLabel from "@/components/DamageLabel";
+import PBar from "@/components/PBar";
+import Thumb from "@/components/Thumb";
 
 const FINAL = ["OK", "WARN", "ALERT", "INVALID", "ERROR"];
 
@@ -24,23 +27,25 @@ export default function ResultsTable({ rows, canOverride }: { rows: any[]; canOv
   return (
     <>
       <table>
-        <thead><tr><th>#seq</th><th>ภาพ</th><th>หน่วย</th><th>ด่วน</th><th>สถานะ</th><th>เดิม (โมเดล)</th><th>p_pct</th><th>สรุป</th><th>ครั้ง</th><th>upstream</th><th>ชุด</th>{canOverride && <th></th>}</tr></thead>
+        <thead><tr><th>#seq</th><th>ภาพ</th><th>ชื่อไฟล์</th><th>หน่วย</th><th>ด่วน</th><th>สถานะ</th><th>ผลประเมิน</th><th>เดิม (โมเดล)</th><th>โอกาสเสียหาย</th><th>สรุป</th><th>ครั้ง</th><th>upstream</th><th>ชุด</th>{canOverride && <th></th>}</tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id} data-testid="result-row" data-item={r.file_name} data-unit={r.unit} data-urgent={r.urgent ? "true" : "false"}
                 data-status={r.status} data-original-status={r.original_status ?? ""} data-seq={r.seq ?? ""} data-attempts={r.attempts}
                 data-upstream={r.upstream ?? ""} data-request-id={r.request_id ?? ""} data-p-pct={r.p_pct ?? ""} data-batch={r.batch_id}>
               <td>{r.seq ?? ""}</td>
+              <td><Thumb item={r} size={56} /></td>
               <td>{r.file_name}</td>
               <td>{r.unit}</td>
               <td>{r.urgent ? "ด่วน" : ""}</td>
               <td><StatusBadge s={r.status} /></td>
+              <td><DamageLabel label={r.label} conf={r.conf_pct} /></td>
               <td>{r.original_status && r.original_status !== r.status ? <StatusBadge s={r.original_status} /> : r.original_status ?? ""}</td>
-              <td>{r.p_pct ?? ""}</td>
+              <td><PBar p={r.p_pct} /></td>
               <td style={{ maxWidth: 320 }}>{r.summary_th ?? (r.error ? <span style={{ color: "#7b3fa0" }}>{r.error}</span> : "")}</td>
               <td>{r.attempts}</td>
               <td style={{ fontSize: 12 }}>{r.upstream ?? ""}</td>
-              <td><a href={`/batches/${r.batch_id}`}>ดูชุด</a></td>
+              <td><a className="btn-link" href={`/batches/${r.batch_id}`}>ดูชุด</a></td>
               {canOverride && <td>{FINAL.includes(r.status) && (
                 <button data-testid="override-open" onClick={() => { setTarget(r); setStatus(r.status); setReason(""); setErr(""); }}>แก้ผล</button>
               )}</td>}

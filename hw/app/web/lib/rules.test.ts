@@ -51,6 +51,7 @@ describe("G1 G2 G3 G6 G8 G9 G10", () => {
   it("G2", async () => {
     const png = await grayPng(10, 10);
     const pad = (n: number) => Buffer.concat([png, Buffer.alloc(n - png.length)]);
+    expect(checkFile("a.png", pad(5 * 1024 * 1024 - 1))).toBeNull();
     expect(checkFile("a.png", pad(5 * 1024 * 1024))).toBeNull();
     expect(checkFile("a.png", pad(5 * 1024 * 1024 + 1))).not.toBeNull();
     expect(checkFile("a.gif", png)).not.toBeNull();

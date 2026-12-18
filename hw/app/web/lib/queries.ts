@@ -3,7 +3,7 @@ import type { User } from "./auth";
 import { okRateTenths, fmtRate, isRed } from "./rules";
 
 export const ITEM_COLS = `i.id, i.batch_id, i.unit, i.urgent, i.file_name, i.status, i.original_status, i.seq, i.attempts, i.upstream,
-  i.request_id, i.p_pct, i.label, i.summary_th, i.error, i.created_at, i.completed_at, i.s_px, i.w_px, i.p_px`;
+  i.request_id, i.p_pct, i.conf_pct, i.label, i.summary_th, i.error, i.created_at, i.completed_at, i.s_px, i.w_px, i.p_px`;
 
 export async function listItems(u: User) {
   const where = u.role === "staff" ? "WHERE i.unit=$1" : "";

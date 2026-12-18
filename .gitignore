@@ -23,3 +23,7 @@ __pycache__/
 # app logs (mock mode)
 hw/app/logs/*.log
 .DS_Store
+
+# Playwright raw videos (the GIFs in hw/evidence/gif are the evidence)
+hw/test/evidence/playwright/
+hw/test/e2e/test-results/

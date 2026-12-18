@@ -90,6 +90,7 @@ export async function processItem(item: Picked) {
         Authorization: `Bearer ${process.env.AI_API_KEY}`,
         "X-Item-Name": encodeURIComponent(item.file_name),
         "X-Item-Id": item.id,
+        "X-Attempt": String(item.attempts),
       },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(60_000),

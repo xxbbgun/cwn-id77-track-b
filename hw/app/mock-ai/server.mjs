@@ -1,6 +1,6 @@
 // StormEye mock-ai · OpenAI-compatible /v1/chat/completions (same contract as vLLM in GPU mode)
 // Result comes from the file name (header X-Item-Name): p<NN>[_suffix].ext → p_pct = NN, other names → p10.
-// poison → HTTP 500 always · fail2 → HTTP 500 on the first 2 attempts per X-Item-Id, then OK.
+// poison → HTTP 500 always · fail2 → HTTP 500 on attempts 1–2 (X-Attempt header, else a per-replica count per X-Item-Id), then OK.
 import http from "node:http";
 import crypto from "node:crypto";
 
@@ -55,7 +55,9 @@ const server = http.createServer(async (req, res) => {
 
   if (/poison/i.test(name)) return send(res, 500, { error: "mock poison" });
   if (/fail2/i.test(name)) {
-    const n = (failCount.get(itemId) || 0) + 1;
+    // X-Attempt (sent by the Dispatcher) makes the count shared across replicas; fall back to a per-replica counter
+    const hdr = Number(req.headers["x-attempt"]);
+    const n = Number.isInteger(hdr) && hdr > 0 ? hdr : (failCount.get(itemId) || 0) + 1;
     failCount.set(itemId, n);
     if (n <= 2) return send(res, 500, { error: `mock fail2 attempt ${n}` });
   }

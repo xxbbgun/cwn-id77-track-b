@@ -243,7 +243,7 @@ stateDiagram-v2
 | `^p(\d{1,3})` เช่น `p72.png` `p72_a.png` (ค่า 0–100) | `label` = `damaged` เมื่อ p ≥ 50 นอกนั้น `undamaged` · `summary_th` = `สรุปจำลอง p<p>` |
 | ชื่อแบบอื่น | ใช้ `p10` |
 | มี `poison` | HTTP 500 ทุกครั้ง |
-| มี `fail2` | HTTP 500 ใน 2 ครั้งแรกของรายการนั้น (นับตามชื่อไฟล์และ batch item id) แล้วตอบปกติในครั้งที่ 3 |
+| มี `fail2` | HTTP 500 ใน 2 ครั้งแรกของรายการนั้น (นับจาก header `X-Attempt` ที่ Dispatcher ส่งมา ใช้ได้ข้าม replica · ถ้าไม่มี header นับตาม X-Item-Id ภายใน replica) แล้วตอบปกติในครั้งที่ 3 |
 
 - logprobs ของ mock: ส่ง token เดียวคือค่า label พร้อม `logprob = ln((c + 0.5) / 100)` โดย c = conf_pct เป้าหมาย (p เมื่อ damaged · 100 − p เมื่อ undamaged) และใช้ `0.0` เมื่อ c = 100 ทำให้ ⌊exp × 100⌋ = c พอดี จึงได้ p_pct กลับมาเท่ากับชื่อไฟล์
 - หน่วงคำตอบ `MOCK_DELAY_MS` ms · รองรับ `stream: true` (SSE ทีละคำ) เพื่อซ้อม loadgen

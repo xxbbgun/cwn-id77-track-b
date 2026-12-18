@@ -1,0 +1,117 @@
+
+Running 41 tests using 1 worker
+
+  ✓   1 stormeye.spec.ts:107:7 › TC-R1-1 p39.png → WARN (4.7s)
+  ✓   2 stormeye.spec.ts:107:7 › TC-R1-2 p40.png → WARN (4.4s)
+  ✓   3 stormeye.spec.ts:107:7 › TC-R1-3 p41.png → WARN (4.4s)
+  ✓   4 stormeye.spec.ts:107:7 › TC-R1-4 p69.png → WARN (4.4s)
+  ✘   5 stormeye.spec.ts:107:7 › TC-R1-5 p70.png → ALERT (1.2s)
+  ✓   6 stormeye.spec.ts:107:7 › TC-R1-6 p71.png → ALERT (4.5s)
+  ✓   7 stormeye.spec.ts:107:7 › TC-R2-1 p34.png → OK (4.4s)
+  ✓   8 stormeye.spec.ts:107:7 › TC-R2-2 p35.png → WARN (4.4s)
+  ✓   9 stormeye.spec.ts:107:7 › TC-R2-3 p36.png → WARN (4.4s)
+  ✓  10 stormeye.spec.ts:107:7 › TC-R3-1 p10_w59.png → OK (4.5s)
+  ✘  11 stormeye.spec.ts:107:7 › TC-R3-2 p10_w60.png → OK (1.2s)
+  ✓  12 stormeye.spec.ts:107:7 › TC-R3-3 p10_w61.png → INVALID (4.5s)
+  ✓  13 stormeye.spec.ts:107:7 › TC-R4-1 p10_s99.png → INVALID (4.4s)
+  ✓  14 stormeye.spec.ts:107:7 › TC-R4-2 p10_s100.png → OK (4.4s)
+  ✓  15 stormeye.spec.ts:107:7 › TC-R4-3 p10_s101.png → OK (4.4s)
+  ✓  16 stormeye.spec.ts:107:7 › TC-PRI-1 p90_w61.png → INVALID (4.4s)
+  ✓  17 stormeye.spec.ts:107:7 › TC-PRI-2 p90_s99.png → INVALID (4.4s)
+  ✓  18 stormeye.spec.ts:107:7 › TC-MOCK-1 house.png → OK (4.4s)
+  ✓  19 stormeye.spec.ts:116:5 › TC-SUM-1 batch-summary of p10 p45 p72 p90 (3.6s)
+  ✓  20 stormeye.spec.ts:129:5 › TC-SUM-2 equal p_pct: top-3 ties by data-seq (p72_a, p72_b, then p30) (2.9s)
+  ✓  21 stormeye.spec.ts:142:5 › TC-MOCK-2 suffix after p<NN> is ignored: p72_a.png → ALERT (4.4s)
+  ✓  22 stormeye.spec.ts:148:5 › TC-MOCK-3 p49 → undamaged WARN · p50 → damaged WARN (5.9s)
+  ✓  23 stormeye.spec.ts:165:5 › TC-G1-1 batch of 30 accepted and finishes within 60 s (3.5s)
+  ✓  24 stormeye.spec.ts:172:5 › TC-G1-2 batch of 31 rejected, nothing saved (578ms)
+  ✓  25 stormeye.spec.ts:177:5 › TC-G2-1 file of exactly 5 MB accepted (4.5s)
+  ✓  26 stormeye.spec.ts:183:5 › TC-G2-2 file of 5 MB + 1 byte rejects the whole batch (599ms)
+  ✓  27 stormeye.spec.ts:188:5 › TC-G2-3 wrong file type rejects the whole batch (690ms)
+  ✓  28 stormeye.spec.ts:193:5 › TC-G3-1 urgent batch of 5 accepted with data-urgent=true (1.5s)
+  ✓  29 stormeye.spec.ts:199:5 › TC-G3-2 urgent batch of 6 rejected (584ms)
+  ✓  30 stormeye.spec.ts:206:5 › TC-G4-1 order 4:1 by data-seq (pause → 10 normal + 5 + 5 urgent → resume) (2.7s)
+  ✓  31 stormeye.spec.ts:219:5 › TC-G5-1 fail2 succeeds on attempt 3 · poison ERROR after 3 · others normal (6.9s)
+  ✓  32 stormeye.spec.ts:250:5 › TC-G6-1 over the cap: 199 + 2 → 429 Retry-After 60 · 199 + 30 → 240 · urgent not capped (5.5s)
+  ✘  33 stormeye.spec.ts:267:5 › TC-G6-2 on the cap: 199 + 1 = 200 accepted · then 200 + 1 → 429 (2.5s)
+  ✓  34 stormeye.spec.ts:280:5 › TC-G8-1 override: reviewer only · reason 9 rejected · 10 and 11 accepted · original kept (2.1s)
+  ✓  35 stormeye.spec.ts:311:5 › TC-G9-1 ok_rate excludes INVALID/ERROR and follows overrides (2.7s)
+  ✓  36 stormeye.spec.ts:332:5 › TC-G10-1 red only below 50.0 (2.1s)
+  ✓  37 stormeye.spec.ts:348:5 › TC-G11-1 CSV columns and numbers match report-row (1.4s)
+  ✓  38 stormeye.spec.ts:368:5 › TC-G12-1 permissions: staff2 cannot see U1 · admin cannot submit/override · staff1 cannot open /telemetry (1.5s)
+  ✓  39 stormeye.spec.ts:387:5 › TC-AUTH-1 health · 4 accounts log in · wrong password rejected (931ms)
+  ✓  40 stormeye.spec.ts:399:5 › TC-LB-1 30 items spread over both upstreams · telemetry shows 2 rows up (3.5s)
+  ✓  41 stormeye.spec.ts:416:5 › TC-LB-2 failover: docker compose stop mock-ai-1 → 20 items, no ERROR (6.9s)
+
+
+  1) stormeye.spec.ts:107:7 › TC-R1-5 p70.png → ALERT ──────────────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ALERT"
+    Received: "WARN"
+
+      109 |     expect(await submit(page, [file])).toBe("");
+      110 |     const m = await statusMap(page, 1);
+    > 111 |     expect(m[file]).toBe(want);
+          |                     ^
+      112 |     await viewBatch(page, file, want);
+      113 |   });
+      114 | }
+        at hw/test/e2e/stormeye.spec.ts:111:21
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../../../../../..<tmp>/bugmode-out/stormeye-TC-R1-5-p70-png-→-ALERT/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../../../..<tmp>/bugmode-out/stormeye-TC-R1-5-p70-png-→-ALERT/error-context.md
+
+  2) stormeye.spec.ts:107:7 › TC-R3-2 p10_w60.png → OK ─────────────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "OK"
+    Received: "INVALID"
+
+      109 |     expect(await submit(page, [file])).toBe("");
+      110 |     const m = await statusMap(page, 1);
+    > 111 |     expect(m[file]).toBe(want);
+          |                     ^
+      112 |     await viewBatch(page, file, want);
+      113 |   });
+      114 | }
+        at hw/test/e2e/stormeye.spec.ts:111:21
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../../../../../..<tmp>/bugmode-out/stormeye-TC-R3-2-p10-w60-png-→-OK/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../../../..<tmp>/bugmode-out/stormeye-TC-R3-2-p10-w60-png-→-OK/error-context.md
+
+  3) stormeye.spec.ts:267:5 › TC-G6-2 on the cap: 199 + 1 = 200 accepted · then 200 + 1 → 429 ──────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "คิวงานปกติเต็ม (รออยู่ 199 ภาพ + ชุดนี้ 1 ภาพ เกิน 200) ยังไม่รับชุดนี้ กรุณาลองใหม่ในอีก 60 วินาที · Retry-After: 60"
+
+      269 |   await fillPending(page, request, 199);
+      270 |   await caption(page, "ค้างอยู่ P = 199 รายการ · ส่งเพิ่ม 1 ภาพ → P+n = 200 พอดี");
+    > 271 |   expect(await submit(page, ["p10.png"])).toBe(""); // P + n = 200 → accepted (≤ 200)
+          |                                           ^
+      272 |   await caption(page, "P+n = 200 → รับ (201) ✓");
+      273 |   const r = await upload(page, 1); // P = 200, n = 1
+      274 |   expect(r.status).toBe(429);
+        at hw/test/e2e/stormeye.spec.ts:271:43
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    ../../../../../../../..<tmp>/bugmode-out/stormeye-TC-G6-2-on-the-ca-3da7a-accepted-·-then-200-1-→-429/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../../../..<tmp>/bugmode-out/stormeye-TC-G6-2-on-the-ca-3da7a-accepted-·-then-200-1-→-429/error-context.md
+
+  3 failed
+    stormeye.spec.ts:107:7 › TC-R1-5 p70.png → ALERT ───────────────────────────────────────────────
+    stormeye.spec.ts:107:7 › TC-R3-2 p10_w60.png → OK ──────────────────────────────────────────────
+    stormeye.spec.ts:267:5 › TC-G6-2 on the cap: 199 + 1 = 200 accepted · then 200 + 1 → 429 ───────
+  38 passed (2.4m)
