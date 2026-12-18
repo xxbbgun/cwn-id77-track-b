@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>StormEye · Live Training Dashboard · hw-77b-vhimlv</title>
+<meta name="viewport" content="width=1280">
+<!-- หน้าเดียว 1280x720 · ไม่มี CDN · กราฟวาดด้วย canvas เอง · ดึง /api/state ของ server.py ทุก 2 วินาที (probe ใน Modal ทุก 5 วินาที) -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #111111; --surface-1: #191919; --grid: #303030; --axis: #555555;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888;
+    --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--bg); color: var(--text-primary);
+    font: 12px/1.35 -apple-system, "Segoe UI", "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif; }
+  .num { font-variant-numeric: tabular-nums; }
+  header { height: 40px; display: flex; align-items: center; gap: 18px; padding: 0 14px; border-bottom: 1px solid var(--grid); }
+  header h1 { font-size: 15px; font-weight: 600; }
+  header .meta { color: var(--text-secondary); }
+  header .meta b { color: var(--text-primary); font-weight: 600; }
+  header .right { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  #clock { font-size: 15px; font-weight: 600; }
+  .phase { padding: 2px 10px; border-radius: 10px; border: 1px solid var(--axis); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; padding: 8px; height: 680px; }
+  section { background: var(--surface-1); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  section h2 { font-size: 13px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  section h2 .sub { font-weight: 400; color: var(--text-secondary); font-size: 11px; }
+  section h2 .stale { margin-left: auto; font-weight: 400; font-size: 11px; color: var(--text-secondary); }
+  .stats { display: flex; gap: 16px; margin-bottom: 4px; flex-wrap: wrap; }
+  .stat { display: flex; flex-direction: column; }
+  .stat .k { color: var(--text-secondary); font-size: 10.5px; }
+  .stat .v { font-size: 17px; font-weight: 600; }
+  .legend { display: flex; gap: 12px; color: var(--text-secondary); font-size: 11px; align-items: center; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  .legend i.dot { width: 8px; height: 8px; border-radius: 50%; }
+  .legend i.dash { background: repeating-linear-gradient(90deg, var(--text-secondary) 0 4px, transparent 4px 7px) !important; }
+  canvas { display: block; width: 100%; }
+  .row { display: flex; gap: 10px; min-height: 0; }
+  .col { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .ctitle { color: var(--text-secondary); font-size: 10.5px; margin: 2px 0 1px; display: flex; justify-content: space-between; }
+  .gpu { flex: 1; border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; }
+  .gpu .name { color: var(--text-secondary); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { height: 8px; background: #262626; border-radius: 4px; overflow: hidden; margin: 2px 0 4px; }
+  .bar > div { height: 100%; border-radius: 4px; }
+  .ups { flex: 1; border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; }
+  .badge { font-weight: 700; font-size: 15px; }
+  .up { color: var(--good); } .down { color: var(--critical); } .unk { color: var(--text-secondary); }
+  .muted { color: var(--text-secondary); }
+  .err { color: var(--serious); font-size: 11px; }
+  .prog { display: grid; grid-template-columns: 62px 1fr 250px; gap: 6px; align-items: center; font-size: 11px; }
+  #panebox { flex: 1; min-height: 0; border: 1px dashed var(--grid); border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  #paneimg { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>StormEye · Live Dashboard</h1>
+  <span class="meta">tag <b>hw-77b-vhimlv</b></span>
+  <span class="meta">nonce <b id="nonce">vhimlv0njuff</b></span>
+  <span class="meta">evidence <b id="sha" class="num">-</b></span>
+  <div class="right">
+    <span class="phase" id="phase">-</span>
+    <span id="conn" class="muted">connecting…</span>
+    <span id="clock" class="num">--:--:-- UTC</span>
+  </div>
+</header>
+<main>
+  <!-- 1. Train -->
+  <section id="p-train">
+    <h2>① Training · LoRA <span class="sub">train-log.csv / val-log.csv</span><span class="stale" id="train-age"></span></h2>
+    <div class="stats">
+      <div class="stat"><span class="k">step</span><span class="v num" id="t-step">-</span></div>
+      <div class="stat"><span class="k">epoch</span><span class="v num" id="t-epoch">-</span></div>
+      <div class="stat"><span class="k">train loss</span><span class="v num" id="t-loss">-</span></div>
+      <div class="stat"><span class="k">val loss</span><span class="v num" id="t-vloss">-</span></div>
+      <div class="stat"><span class="k">val f1_damaged (best)</span><span class="v num" id="t-f1">-</span></div>
+      <div class="stat"><span class="k">lr</span><span class="v num" id="t-lr">-</span></div>
+    </div>
+    <div class="ctitle"><span>loss vs step</span><span class="legend"><span><i style="background:var(--s1)"></i>train_loss</span><span><i class="dot" style="background:var(--s2)"></i>val_loss</span></span></div>
+    <canvas id="c-loss" height="150"></canvas>
+    <div class="ctitle"><span>val f1_damaged vs epoch</span><span class="legend"><span><i class="dot" style="background:var(--s3)"></i>f1</span><span><i class="dash"></i>เกณฑ์ 0.82</span></span></div>
+    <canvas id="c-f1" height="62"></canvas>
+  </section>
+
+  <!-- 2. GPU -->
+  <section id="p-gpu">
+    <h2>② GPU · nvidia-smi <span class="sub">ทุก 5 วินาที</span><span class="stale" id="gpu-err"></span></h2>
+    <div class="row" id="gpu-cards"></div>
+    <div class="ctitle"><span>GPU utilization % · 10 นาทีล่าสุด</span><span class="legend"><span><i style="background:var(--s1)"></i>GPU 0</span><span><i style="background:var(--s2)"></i>GPU 1</span></span></div>
+    <canvas id="c-gpu" height="92"></canvas>
+    <div class="ctitle"><span>memory used % · 10 นาทีล่าสุด</span><span class="legend"><span><i style="background:var(--s1)"></i>GPU 0</span><span><i style="background:var(--s2)"></i>GPU 1</span></span></div>
+    <canvas id="c-gmem" height="56"></canvas>
+  </section>
+
+  <!-- 3. Traffic -->
+  <section id="p-traffic">
+    <h2>③ Requests · NGINX :8080 <span class="sub">nginx_access.log · ถัง 5 วินาที · 5 นาทีล่าสุด</span><span class="stale" id="lg"></span></h2>
+    <div class="stats">
+      <div class="stat"><span class="k">req/s (10s)</span><span class="v num" id="r-rps">-</span></div>
+      <div class="stat"><span class="k">latency p50 (10s)</span><span class="v num" id="r-p50">-</span></div>
+      <div class="stat"><span class="k">latency p95 (10s)</span><span class="v num" id="r-p95">-</span></div>
+      <div class="stat"><span class="k">5xx/err (10s)</span><span class="v num" id="r-err">-</span></div>
+      <div class="stat"><span class="k">lines (5 นาที)</span><span class="v num" id="r-total">-</span></div>
+    </div>
+    <div class="row" style="flex:1">
+      <div class="col">
+        <div class="ctitle"><span>requests/s</span></div>
+        <canvas id="c-rps" height="128"></canvas>
+      </div>
+      <div class="col">
+        <div class="ctitle"><span>request_time (s)</span><span class="legend"><span><i style="background:var(--s1)"></i>p50</span><span><i style="background:var(--s2)"></i>p95</span></span></div>
+        <canvas id="c-lat" height="128"></canvas>
+      </div>
+    </div>
+    <div class="ctitle"><span>eval progress (hidden 200) · แยกตาม upstream</span></div>
+    <div id="evalprog"></div>
+  </section>
+
+  <!-- 4. Upstream health -->
+  <section id="p-ups">
+    <h2>④ Upstream health · vLLM <span class="sub">GET /health ทุก 5 วินาที</span></h2>
+    <div class="row" id="ups-cards"></div>
+    <div class="ctitle"><span>สถานะย้อนหลัง 10 นาที</span><span class="legend"><span><i style="background:var(--good)"></i>UP</span><span><i style="background:var(--critical)"></i>DOWN</span></span></div>
+    <canvas id="c-health" height="34"></canvas>
+    <div class="ctitle"><span>Modal · sandbox (2× GPU) · หน้า modal.com เบลออีเมล/ยอดเงิน/key</span><span id="pane-ts"></span></div>
+    <div id="panebox"><img id="paneimg" alt="modal"><div id="paneph" class="muted">รอภาพหน้า Modal (login_modal.py)</div></div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const C = { s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), grid: css("--grid"), axis: css("--axis"),
+  t2: css("--text-secondary"), good: css("--good"), bad: css("--critical"), warn: css("--warning") };
+const fmt = (v, d = 3) => (v == null || isNaN(v) ? "-" : Number(v).toFixed(d));
+const fmtS = (v) => (v == null ? "-" : v < 1 ? (v * 1000).toFixed(0) + " ms" : v.toFixed(2) + " s");
+
+// ---------- canvas chart (แกน y เดียว · เส้น 2px · จุด ≥8px · grid จาง)
+function setup(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.height_css || (cv.height_css = cv.height);
+  cv.style.height = h + "px";
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+function niceMax(v) { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function chart(cv, series, o = {}) {
+  const { g, w, h } = setup(cv);
+  const L = o.left ?? 38, R = 8, T = 6, B = o.xlabels === false ? 4 : 16;
+  const pts = series.flatMap((s) => s.points).filter((p) => p[1] != null);
+  let x0 = o.xmin ?? Math.min(...pts.map((p) => p[0])), x1 = o.xmax ?? Math.max(...pts.map((p) => p[0]));
+  if (!isFinite(x0)) { x0 = 0; x1 = 1; } if (x1 === x0) x1 = x0 + 1;
+  let y0 = o.ymin ?? 0, y1 = o.ymax ?? niceMax(Math.max(...pts.map((p) => p[1]), o.yfloor ?? 0) * 1.05);
+  if (!isFinite(y1) || y1 <= y0) y1 = y0 + 1;
+  const X = (x) => L + ((x - x0) / (x1 - x0)) * (w - L - R), Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * (h - T - B);
+  g.font = "10px -apple-system, Arial"; g.fillStyle = C.t2; g.strokeStyle = C.grid; g.lineWidth = 1;
+  const nt = o.yticks ?? 3;
+  for (let i = 0; i <= nt; i++) {
+    const v = y0 + ((y1 - y0) * i) / nt, y = Math.round(Y(v)) + 0.5;
+    g.beginPath(); g.moveTo(L, y); g.lineTo(w - R, y); g.stroke();
+    g.textAlign = "right"; g.textBaseline = "middle"; g.fillText((o.yfmt || ((v) => +v.toFixed(2)))(v), L - 4, y);
+  }
+  if (o.xlabels !== false) {
+    g.textAlign = "center"; g.textBaseline = "top";
+    for (let i = 0; i <= 4; i++) { const v = x0 + ((x1 - x0) * i) / 4; g.fillText((o.xfmt || ((v) => Math.round(v)))(v), Math.min(Math.max(X(v), L + 10), w - R - 14), h - B + 3); }
+  }
+  if (o.ref != null) { g.save(); g.setLineDash([4, 3]); g.strokeStyle = C.t2; g.beginPath(); g.moveTo(L, Y(o.ref)); g.lineTo(w - R, Y(o.ref)); g.stroke(); g.restore(); }
+  for (const s of series) {
+    const ps = s.points.filter((p) => p[1] != null);
+    if (s.bars) {
+      const bw = Math.max(1, (w - L - R) / (s.points.length || 1) - 2);
+      g.fillStyle = s.color;
+      for (const p of ps) { const x = X(p[0]) - bw, y = Y(p[1]); if (p[1] > 0) { g.beginPath(); g.roundRect ? g.roundRect(x, y, bw, Y(0) - y, [2, 2, 0, 0]) : g.rect(x, y, bw, Y(0) - y); g.fill(); } }
+      continue;
+    }
+    if (s.line !== false && ps.length > 1) {
+      g.strokeStyle = s.color; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
+      let gap = true;
+      for (const p of s.points) { if (p[1] == null) { gap = true; continue; } gap ? g.moveTo(X(p[0]), Y(p[1])) : g.lineTo(X(p[0]), Y(p[1])); gap = false; }
+      g.stroke();
+    }
+    if (s.dots) for (const p of ps) { g.fillStyle = s.color; g.strokeStyle = "#191919"; g.lineWidth = 2; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 4, 0, 7); g.fill(); g.stroke(); }
+  }
+  if (!pts.length) { g.fillStyle = C.t2; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "12px -apple-system, Arial"; g.fillText(o.empty || "ยังไม่มีข้อมูล", (L + w) / 2, h / 2); }
+}
+const hhmm = (t) => new Date(t * 1000).toISOString().slice(11, 16);
+const hhmmss = (t) => new Date(t * 1000).toISOString().slice(11, 19);
+
+// ---------- panels
+function renderTrain(s) {
+  const c = s.curve || { train: [], val: [], n: 0 }, tr = c.train, va = c.val, last = c.last;
+  $("t-step").textContent = last ? last.step : "-";
+  $("t-epoch").textContent = last ? fmt(last.epoch, 2) : "-";
+  $("t-loss").textContent = last ? fmt(last.loss, 4) : "-";
+  $("t-lr").textContent = last && last.lr != null ? last.lr.toExponential(1) : "-";
+  const lv = va[va.length - 1];
+  $("t-vloss").textContent = lv ? fmt(lv.loss, 4) : "-";
+  const best = va.reduce((m, r) => (r.f1 != null && (m == null || r.f1 > m) ? r.f1 : m), null);
+  $("t-f1").textContent = lv ? `${fmt(lv.f1, 3)} (${fmt(best, 3)})` : "-";
+  $("train-age").textContent = last && last.ts_utc ? "แถวล่าสุด " + last.ts_utc.slice(11, 19) + "Z · " + c.n + " แถว" : "";
+  chart($("c-loss"), [
+    { color: C.s1, points: tr.map((r) => [r.step, r.loss]) },
+    { color: C.s2, dots: true, points: va.map((r) => [r.step, r.loss]) },
+  ], { xmin: 0, empty: "รอ train-log.csv" });
+  const maxEp = Math.max(1, ...va.map((r) => r.epoch || 0), last ? Math.ceil(last.epoch || 0) : 0);
+  chart($("c-f1"), [{ color: C.s3, dots: true, points: va.map((r) => [r.epoch, r.f1]) }],
+    { xmin: 0, xmax: maxEp, ymin: 0, ymax: 1, yticks: 2, ref: 0.82, xfmt: (v) => +v.toFixed(1), empty: "รอ val-log.csv (1 แถว/epoch)" });
+}
+
+function renderGpu(s) {
+  const gpus = s.gpus || [];
+  $("gpu-err").innerHTML = s.gpu_error ? `<span class="err">⚠ ${s.gpu_error}</span>` : (s.local && !gpus.length ? "ซ้อม: ไม่มี GPU" : "");
+  $("gpu-cards").innerHTML = (gpus.length ? gpus : [{ index: 0 }, { index: 1 }]).map((g, i) => {
+    const col = i === 0 ? "var(--s1)" : "var(--s2)";
+    const mp = g.mem_total ? (100 * g.mem_used) / g.mem_total : 0;
+    return `<div class="gpu"><div class="name">GPU ${g.index} · ${g.name || "n/a"}</div>
+      <div class="row" style="align-items:baseline;gap:8px"><span class="badge num" style="font-size:22px">${g.util != null ? Math.round(g.util) + "%" : "-"}</span>
+      <span class="muted num">${g.temp != null ? g.temp + "°C" : ""} ${g.power != null ? "· " + Math.round(g.power) + " W" : ""}</span></div>
+      <div class="bar"><div style="width:${g.util || 0}%;background:${col}"></div></div>
+      <div class="muted num">mem ${g.mem_used != null ? (g.mem_used / 1024).toFixed(1) : "-"} / ${g.mem_total ? (g.mem_total / 1024).toFixed(1) : "-"} GiB (${mp.toFixed(0)}%)</div>
+      <div class="bar"><div style="width:${mp}%;background:${col};opacity:.7"></div></div></div>`;
+  }).join("");
+  const h = s.gpu_hist || [], now = Date.now() / 1000;
+  const mk = (key, i) => h.map((r) => [r.t, r[key][i] ?? null]);
+  const o = { xmin: now - 600, xmax: now, ymin: 0, ymax: 100, xfmt: hhmm, yfmt: (v) => v.toFixed(0) };
+  chart($("c-gpu"), [{ color: C.s1, points: mk("util", 0) }, { color: C.s2, points: mk("util", 1) }], { ...o, yticks: 2 });
+  chart($("c-gmem"), [{ color: C.s1, points: mk("mem", 0) }, { color: C.s2, points: mk("mem", 1) }], { ...o, yticks: 1, xlabels: false });
+}
+
+function renderTraffic(s) {
+  const t = s.traffic; if (!t) return;
+  $("r-rps").textContent = fmt(t.rps10, 1);
+  $("r-p50").textContent = fmtS(t.p50_10);
+  $("r-p95").textContent = fmtS(t.p95_10);
+  $("r-err").textContent = t.err10;
+  $("r-err").style.color = t.err10 > 0 ? "var(--critical)" : "";
+  $("r-total").textContent = t.found ? t.lines_read : "ไม่พบ log";
+  const lg = s.loadgen;
+  $("lg").textContent = lg ? `loadgen ${lg.config} N=${lg.n} run${lg.run} · ${lg.age_sec}s ago` : "";
+  const xo = { xfmt: hhmm, xmin: t.series[0].t - t.bucket_sec, xmax: t.series[t.series.length - 1].t };
+  chart($("c-rps"), [{ color: C.s1, bars: true, points: t.series.map((r) => [r.t, r.rps]) }], { ...xo, yfmt: (v) => +v.toFixed(1), empty: "ไม่มีคำขอใน 5 นาที" });
+  chart($("c-lat"), [{ color: C.s1, points: t.series.map((r) => [r.t, r.p50]) }, { color: C.s2, points: t.series.map((r) => [r.t, r.p95]) }],
+    { ...xo, yfmt: (v) => +v.toFixed(2), empty: "ไม่มีคำขอใน 5 นาที" });
+  const ups60 = Object.entries(t.upstream60 || {}).map(([k, v]) => `${k.replace("127.0.0.1", "")} ${v}`).join(" · ");
+  const rows = ["baseline", "trained"].map((k) => {
+    const e = (s.eval || {})[k];
+    if (!e) return `<div class="prog"><span>${k}</span><span class="muted">ยังไม่เริ่ม</span><span></span></div>`;
+    const by = Object.entries(e.by_upstream).map(([u, n]) => `${u.replace("127.0.0.1", "")} ${n}`).join(" · ");
+    return `<div class="prog"><span>${k}</span><div class="bar" style="margin:0"><div style="width:${(100 * e.done) / e.total}%;background:var(--s3)"></div></div>
+      <span class="num">${e.done}/${e.total} ok ${e.ok} <span class="muted">${by}</span></span></div>`;
+  });
+  rows.push(`<div class="prog"><span>nginx 60s</span><span class="muted num" style="grid-column:span 2">${ups60 || "-"}</span></div>`);
+  $("evalprog").innerHTML = rows.join("");
+}
+
+function renderUps(s) {
+  const share = (s.traffic || {}).upstream60 || {};
+  $("ups-cards").innerHTML = (s.upstreams || []).map((u, i) => {
+    const cls = u.up == null ? "unk" : u.up ? "up" : "down", lab = u.up == null ? "… CHECKING" : u.up ? "● UP" : "✕ DOWN";
+    const n = Object.entries(share).filter(([k]) => k.endsWith(":" + u.port)).reduce((a, [, v]) => a + v, 0);
+    return `<div class="ups"><div class="muted">vLLM :${u.port} · GPU ${i}</div>
+      <div class="badge ${cls}">${lab}</div>
+      <div class="muted num">${u.up ? "/health " + u.ms + " ms" : u.err ? u.err + " · fail×" + u.fails : ""}</div>
+      <div class="muted num">since ${u.since ? u.since.slice(11, 19) + "Z" : "-"} · nginx 60s: ${n} req</div></div>`;
+  }).join("");
+  // แถบสถานะย้อนหลัง: 1 แถวต่อ port
+  const { g, w, h } = setup($("c-health"));
+  const now = Date.now() / 1000, L = 38, ports = (s.upstreams || []).map((u) => String(u.port)), rh = (h - 4) / Math.max(1, ports.length);
+  g.font = "10px -apple-system, Arial"; g.textBaseline = "middle"; g.textAlign = "right";
+  ports.forEach((p, i) => {
+    g.fillStyle = C.t2; g.fillText(":" + p, L - 4, 2 + rh * i + rh / 2);
+    g.fillStyle = "#262626"; g.fillRect(L, 2 + rh * i + 1, w - L - 8, rh - 3);
+    for (const r of s.health_hist || []) {
+      const x = L + ((r.t - (now - 600)) / 600) * (w - L - 8);
+      if (x < L || r.up[p] == null) continue;
+      g.fillStyle = r.up[p] ? C.good : C.bad; g.fillRect(x, 2 + rh * i + 1, Math.max(2, ((w - L - 8) * 5) / 600), rh - 3);
+    }
+  });
+}
+
+// ช่อง ④ ล่าง: ภาพหน้า sandbox บน modal.com (server.py จับทุก 30s) · ไม่มีภาพ → การ์ดจาก modal_instance_start.json
+let BOX = null;
+fetch("/api/box").then((r) => r.json()).then((b) => { BOX = b; }).catch(() => {});
+function pane4() {
+  const probe = new Image();
+  probe.onload = () => { const img = $("paneimg"); img.src = probe.src; img.style.display = "block"; $("paneph").style.display = "none";
+    $("pane-ts").textContent = "จับเมื่อ " + new Date().toISOString().slice(11, 19) + "Z"; };
+  probe.src = "/pane.png?t=" + Date.now();
+  if (BOX && BOX.sandbox_id && $("paneph").style.display !== "none") {
+    const up = Math.max(0, (Date.now() - Date.parse(BOX.captured_utc)) / 1000), p2 = (n) => String(Math.floor(n)).padStart(2, "0");
+    $("paneph").innerHTML = `<div style="line-height:1.7;color:var(--text-primary)"><div class="muted">Modal API · ยังไม่มีภาพหน้าเว็บ</div>
+      <div>provider <b>${BOX.provider}</b> · label <b>${BOX.label}</b></div><div>sandbox <b>${BOX.sandbox_id}</b> · gpu <b>${BOX.gpu_spec}</b></div>
+      ${(BOX.nvidia_smi || []).slice(0, 2).map((l) => `<div style="font-size:10.5px">${l}</div>`).join("")}
+      <div>uptime <b>${Math.floor(up / 3600)}h ${p2((up % 3600) / 60)}m ${p2(up % 60)}s</b></div></div>`;
+  }
+}
+setInterval(pane4, 10000); setTimeout(pane4, 500);
+
+let lastOk = 0;
+async function tick() {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    const s = await r.json();
+    $("sha").textContent = s.evidence_sha || "-";
+    
+    $("phase").textContent = s.phase || "-";
+    document.body.dataset.phase = s.phase || "";
+    for (const f of [renderTrain, renderGpu, renderTraffic, renderUps]) { try { f(s); } catch (e) { console.error(f.name, e); } }
+    lastOk = Date.now();
+    const stale = s.probe_err || s.probe_age == null || s.probe_age > 15;
+    $("conn").textContent = s.probe_err ? "✕ probe: " + s.probe_err.slice(0, 40) : s.probe_age == null ? "waiting probe…"
+      : (s.local ? "rehearsal · " : "Modal · ") + "probe " + Math.round(s.probe_age) + "s ago";
+    $("conn").style.color = stale ? "var(--critical)" : "var(--good)";
+    document.body.dataset.ready = "1";
+  } catch (e) {
+    $("conn").textContent = "✕ offline " + (lastOk ? Math.round((Date.now() - lastOk) / 1000) + "s" : "");
+    $("conn").style.color = "var(--critical)";
+  }
+}
+setInterval(() => { $("clock").textContent = new Date().toISOString().slice(0, 19).replace("T", " ") + " UTC"; }, 250);
+tick();
+setInterval(tick, 2000);
+</script>
+</body>
+</html>
