@@ -150,7 +150,7 @@
 | 1 | ระยะ M/C บน GPU ยังไม่ได้รัน | NFR-01…06 · 11 ยังไม่มีผล | Runbook บน Modal |
 | 2 | `hw/app/dashboard/` ว่าง | ไม่มี Live Dashboard / timelapse | ทำก่อนรัน GPU |
 | 3 | `hw/agent-team/` ว่าง · PROMPTS B3 placeholder | หลักฐานระยะ B3 ไม่ครบ | export ล็อกจาก container |
-| 4 | ยังไม่มีโค้ดที่เขียน `model-card.json` | ตรวจ sha ของ adapter กับ model-card ไม่ได้ | เพิ่มใน teardown |
+| 4 | ~~ยังไม่มีโค้ดที่เขียน `model-card.json`~~ ✅ `hw/app/ai/train/write_model_card.py` (เรียกใน teardown หลัง tar · ทดสอบ sha256 ตรงกับ `shasum` แล้ว) | – | – |
 | 5 | TODO(หลังได้ผล) | | |
 
 ## 7. สิ่งที่ใช้แทนหลักฐานของ Vast.ai (ใช้ Modal)

@@ -149,6 +149,7 @@ python hw/app/dashboard/capture.py make-mp4    # eval.mp4
 
 ```bash
 $B sh "bash ai/serve/stop_all.sh; nginx -s stop; cd ~/hw/results/train/weights && tar czf adapter.tar.gz adapter && sha256sum adapter.tar.gz"   # ก่อนเปลี่ยน phase
+$B sh "python3 ai/train/write_model_card.py ~/hw/results/train/weights/adapter.tar.gz && cat ~/hw/results/train/model-card.json"   # model-card.json (sha256 ต้องตรงกับบรรทัดก่อน) · ก่อนเปลี่ยน phase
 $B phase teardown
 $B info ~/.hw77b/modal_instance_end.json && $B put ~/.hw77b/modal_instance_end.json ~/evidence/evidence/live/modal_instance_end.json
 $B get ~/hw/results ~/.hw77b/pulled            # คัดลอกกลับแบบไม่แก้ไฟล์ แล้วจึงคัดลอกเข้า hw/results/
