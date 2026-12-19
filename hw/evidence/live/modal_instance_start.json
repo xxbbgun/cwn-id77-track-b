@@ -1,0 +1,26 @@
+{
+  "provider": "modal",
+  "captured_utc": "2026-12-19T00:32:10Z",
+  "sandbox_id": "sb-GPqceDBym4vg8LZ2tiKDLl",
+  "app_name": "hw-77b-vhimlv",
+  "label": "hw-77b-vhimlv",
+  "tags": {
+    "label": "hw-77b-vhimlv"
+  },
+  "created_utc": "2026-12-19T00:31:31Z",
+  "gpu_spec": "L40S:2",
+  "cpu": 8.0,
+  "memory_mb": 32768,
+  "timeout_s": 10800,
+  "image": "nvidia/cuda:12.8.1-devel-ubuntu22.04 + python3.12 + vllm>=0.11.0 (+ Qwen/Qwen3-VL-2B-Instruct in HF cache)",
+  "versions": "torch==2.14.0 vllm==0.35.0 transformers==5.25.1 peft==0.22.0 accelerate==1.16.0",
+  "dashboard_url": "https://modal.com/id/sb-GPqceDBym4vg8LZ2tiKDLl",
+  "status": "running",
+  "nvidia_smi": [
+    "GPU 0: NVIDIA L40S (UUID: GPU-49d5a491-06fc-275f-f001-7987cd2f477d)",
+    "GPU 1: NVIDIA L40S (UUID: GPU-6c08a7ed-40ad-f3ff-8533-04366b7f5ecc)",
+    "0, GPU-49d5a491-06fc-275f-f001-7987cd2f477d, NVIDIA L40S, 46068 MiB, 620.70.10",
+    "1, GPU-6c08a7ed-40ad-f3ff-8533-04366b7f5ecc, NVIDIA L40S, 46068 MiB, 620.70.10"
+  ],
+  "secrets": "Modal secret 'hw77b' (values not recorded)"
+}

@@ -1,0 +1,21 @@
+{
+  "tag": "hw-77b-vhimlv",
+  "base_model": "Qwen/Qwen3-VL-2B-Instruct",
+  "train_seconds": 484.6,
+  "best_epoch": 2,
+  "best_step": 500,
+  "best_val_f1_damaged": 0.998,
+  "method": "lora",
+  "lora_rank": 16,
+  "lora_alpha": 32,
+  "seed": 621242227,
+  "gpus": 2,
+  "stopped_by_time_guard": false,
+  "files": [
+    {
+      "name": "adapter.tar.gz",
+      "sha256": "8304249cbf355125887373f763c07fc8dc6963a7fa757f7046a4cc57a8ad307e",
+      "bytes": 64533218
+    }
+  ]
+}

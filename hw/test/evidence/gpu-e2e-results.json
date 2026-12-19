@@ -1,0 +1,118 @@
+{
+  "config": {
+    "configFile": "/Users/gunny/Documents/workspace/cwn-id77-track-b/hw/test/e2e/gpu/gpu.config.ts",
+    "rootDir": "/Users/gunny/Documents/workspace/cwn-id77-track-b/hw/test/e2e/gpu",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../../evidence/gpu-e2e-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "/tmp/stormeye-gpu-e2e",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/gunny/Documents/workspace/cwn-id77-track-b/hw/test/e2e/gpu",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.gpu\\.ts/"
+        ],
+        "timeout": 300000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.55.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "gpu-e2e.gpu.ts",
+      "file": "gpu-e2e.gpu.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "GPU-E2E first 10 of ORDER through the web → Modal 2 × L40S",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 22109,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T00:57:28.795Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/tmp/stormeye-gpu-e2e/gpu-e2e.gpu.ts-GPU-E2E-fir-0fe82-gh-the-web-→-Modal-2-×-L40S/video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "55443752771c56ad6e34-541023863586ca63f8e5",
+          "file": "gpu-e2e.gpu.ts",
+          "line": 23,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-19T00:57:28.242Z",
+    "duration": 22837.936999999998,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
