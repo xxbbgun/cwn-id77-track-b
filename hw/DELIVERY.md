@@ -3,7 +3,7 @@
 ผู้จัดทำ: กันติชา ศรีสุพรรณทอง · รหัสพนักงาน 33841 · เลขผู้สอบ 77 · ป้ายเครื่อง `hw-77b-vhimlv`
 อ้างอิง: [USER-STORIES](docs/USER-STORIES.md) · [REQUIREMENTS](docs/REQUIREMENTS.md) · [DESIGN](docs/DESIGN.md) · [PLAN](plan/PLAN.md) · [TEST-PLAN](test/TEST-PLAN.md) · [TEST-REPORT](test/TEST-REPORT.md) · [PLAN-REVIEW](test/PLAN-REVIEW.md)
 
-> **สถานะ: ฉบับร่าง (19 ธ.ค. 2569)** · ส่วนของเว็บโหมดจำลองมีผลแล้ว · ส่วน GPU (Modal 2 GPU) ยังไม่ได้รัน · ช่อง `TODO(<ไฟล์>)` คือค่าที่จะเติมจากไฟล์นั้น · กำหนดส่ง **2026-12-20 18:00**
+> **สถานะ (19 ธ.ค. 2569):** เว็บโหมดจำลองและรอบ GPU บน Modal (2 × L40S) มีผลครบ · เหลือ cost.md (บิล Modal ออกหลังลบเครื่อง ≥ 1 ชม.) และ tag `hw-final` · กำหนดส่ง **2026-12-20 18:00**
 
 ## 1. สรุปสำหรับผู้บริหาร
 
@@ -13,12 +13,12 @@
   - **Playwright ผ่าน 48/48** ในโหมดจำลอง (commit `22a40a2` · flaky 0 · 190 วินาที) พร้อม GIF ทุกข้อ ([TEST-REPORT.md](test/TEST-REPORT.md))
   - ชุดทดสอบจับบั๊กที่ฝังไว้ได้ **3/3** (`BUG_MODE=1`: TC-R1-5 · TC-R3-2 · TC-G6-2)
   - Test Plan ผ่านการตรวจไขว้จาก CLI ค่ายอื่น (Codex · OpenAI) ([PLAN-REVIEW.md](test/PLAN-REVIEW.md))
-- **เทรนและเปิดบริการบน GPU 2 ใบ:** TODO(Runbook บน Modal sandbox `TODO(modal_instance_start.json)`)
-  - เทรน LoRA บน Qwen3-VL-2B: TODO(heartbeat phase train) นาที (เกณฑ์ ≤ 60)
-  - Serving: ความจุ c1/c2/c3 = TODO(summary.json) · failover error ช่วง [40, 90) = TODO(summary.json)
-  - เว็บโหมด GPU: TODO(E2E.md) / 10 ภาพ
-- **คุณภาพโมเดล:** f1_damaged = TODO(hw_checker / COMPARE.md) (เกณฑ์ ≥ 0.820) · ดีกว่า Baseline TODO(COMPARE.md) (เกณฑ์ ≥ +0.050)
-- **ข้อสรุป:** TODO(หลังได้ผล GPU) · ค่าเช่าทั้งหมด TODO([cost.md](results/cost.md) จาก `modal_billing.csv`)
+- **เทรนและเปิดบริการบน GPU 2 ใบ:** Modal sandbox `sb-GPqceDBym4vg8LZ2tiKDLl` · NVIDIA L40S × 2 · เปิด 00:31Z → ลบ 01:50Z (1 ชม. 18 นาที · เช่าครั้งเดียว)
+  - เทรน LoRA บน Qwen3-VL-2B: phase `train` **8.9 นาที** (`train_seconds` 484.6 · เกณฑ์ ≤ 60)
+  - Serving: ความจุ c1 / c2 / c3 = **8 / 256 / 512** ผู้ใช้พร้อมกัน · error 0 ทุกขั้น · failover error ช่วง [40, 90) = **0**
+  - เว็บโหมด GPU: **10 / 10** ภาพ · ERROR 0 · request_id ทุกตัวอยู่ใน nginx log
+- **คุณภาพโมเดล:** ชุด val 500 ภาพ f1_damaged **0.996** เทียบ Baseline 0.125 (**+0.871**) · ชุดลับ 200 ภาพตอบครบ JSON พัง 0 · f1 ชุดลับคำนวณโดย `hw_checker` (เกณฑ์ ≥ 0.820 · ส่วนต่าง ≥ +0.050)
+- **ข้อสรุป:** ผ่านทุกเกณฑ์ที่วัดได้บนเครื่องเรา · ระบบ 2 GPU รับผู้ใช้พร้อมกันได้อย่างน้อย 512 คนตาม SLO และถ้า GPU ใบหนึ่งล่มยังตอบต่อได้โดยไม่มี error · ค่าเช่าทั้งหมด: [cost.md](results/cost.md) จาก `modal_billing.csv`
 
 ## 2. ดัชนีสิ่งส่งมอบ
 
@@ -28,8 +28,8 @@
 
 | สิ่งส่งมอบ | path | สถานะ | วิธีตรวจ |
 |---|---|---|---|
-| README (แทร็ก A ข้อ 1 RoadCount / แทร็ก B ข้อ 6 StormEye · ชื่อ · รหัส) | [README.md](../README.md) | 🟡 ชื่อ/รหัสยังเป็น placeholder | เปิดอ่าน · ลิงก์ DELIVERY.md ใช้ได้ |
-| submission.json | [submission.json](../submission.json) | 🟡 placeholder ชื่อ/รหัส/`hw_final_commit` | ใส่หลังติด tag `hw-final` |
+| README (แทร็ก A ข้อ 1 RoadCount / แทร็ก B ข้อ 6 StormEye · ชื่อ · รหัส) | [README.md](../README.md) | ✅ | เปิดอ่าน · ลิงก์ DELIVERY.md ใช้ได้ |
+| submission.json | [submission.json](../submission.json) | 🟡 ชื่อ/รหัสครบ · `hw_final_commit` ใส่หลังติด tag | ใส่หลังติด tag `hw-final` |
 | User Story ≥ 15 (มีบทพูดอ้างอิง) | [docs/USER-STORIES.md](docs/USER-STORIES.md) | ✅ 26 เรื่อง | นับหัวข้อ `### US-` |
 | Requirement FR · BR (ค่าขอบ 3 จุด) · NFR ≥ 6 · trace | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | ✅ FR 23 · BR 20 · NFR 13 | ตารางหัวข้อ 4 |
 | Design (Mermaid 4 ภาพ · API contract · Outbox · ข้อกำหนดเว็บ) | [docs/DESIGN.md](docs/DESIGN.md) | ✅ | render Mermaid บน GitHub |
@@ -42,10 +42,10 @@
 |---|---|---|---|
 | blocks.json 13 บล็อก · 4 สกิล · review 3 บล็อก | [plan/blocks.json](plan/blocks.json) | ✅ | `python -c "import json;print(len(json.load(open('hw/plan/blocks.json'))['blocks']))"` → 13 |
 | PLAN · DAG · Gantt แผน · บล็อกเสี่ยง · What-if | [plan/PLAN.md](plan/PLAN.md) · `dag.png` · `gantt-plan.png` | ✅ | – |
-| Gantt จริงเทียบแผน | [plan/gantt-actual.png](plan/gantt-actual.png) · [.md](plan/gantt-actual.md) | 🟡 สร้างจาก git log แล้ว · สร้างใหม่ตอนปิดงาน (+ heartbeat GPU) | `python3 hw/plan/gantt_actual.py [--heartbeat …]` |
-| รายงานผลการสร้างด้วยทีม AI | [plan/REPORT.md](plan/REPORT.md) | 🟡 B3/D เสร็จ · รอผล GPU | – |
+| Gantt จริงเทียบแผน | [plan/gantt-actual.png](plan/gantt-actual.png) · [.md](plan/gantt-actual.md) | ✅ git log + phase GPU จาก heartbeat (สร้างใหม่อีกครั้งหลัง tag) | `python3 hw/plan/gantt_actual.py [--heartbeat …]` |
+| รายงานผลการสร้างด้วยทีม AI | [plan/REPORT.md](plan/REPORT.md) | ✅ B3 · D · GPU | – |
 | ล็อก agent-team (board · state · ledger) | [agent-team/](agent-team/board.md) | ✅ board · state · ledger (จาก git log · ไม่ได้รัน agent-team ใน container) · Codex review B03/B05/B09 | – |
-| พรอมต์ที่ใช้จริง | [PROMPTS.md](PROMPTS.md) | 🟡 A · B · B3 · D ครบ · M/C/E เติมหลัง GPU | – |
+| พรอมต์ที่ใช้จริง | [PROMPTS.md](PROMPTS.md) | ✅ A · B · B3 · D · M/C/E | – |
 | โค้ดระบบ (web · dispatcher · mock-ai · nginx · ai/) | [app/](app/) | ✅ commit `cbe363c` · แก้หลังทดสอบใน `c3d58fb` · `22a40a2` | `cd hw/app && cp .env.example .env && docker compose up -d --build` → `GET :3430/api/health` = 200 ภายใน 600 s |
 | Live Training Dashboard | [app/dashboard/](app/dashboard/) | ✅ commit `6064f65` (probe Modal sandbox + capture) | `python hw/app/dashboard/server.py` |
 
@@ -54,21 +54,21 @@
 | สิ่งส่งมอบ | path | สถานะ | วิธีตรวจ |
 |---|---|---|---|
 | prompt spec | [results/train/prompt.md](results/train/prompt.md) | ✅ | ข้อความตรงกับ `ai/common/prompt.py` และ `web/lib/prompt.ts` |
-| split.json · DATA-CARD.md | `results/train/` | ⏳ | 4,000 / 500 · `K6 self-check OK` |
-| train-log.csv · val-log.csv · train-config.json · curves.png | `results/train/` | ⏳ | เวลา phase `train` ≤ 60 นาที ใน heartbeat |
-| adapter.tar.gz (Release `hw-final`) · model-card.json | `results/train/weights/` · GitHub Release | ⏳ | sha256 ตรงกับ model-card |
-| val_predictions.jsonl | `results/train/` | ⏳ | `python ai/eval/recompute.py ...` |
-| COMPARE.md | [results/train/COMPARE.md](results/train/COMPARE.md) | 🟡 โครง | f1 ≥ 0.820 · ส่วนต่าง ≥ 0.050 |
-| baseline_predictions.jsonl · predictions.jsonl (200 · ORDER) | `results/quality/` | ⏳ | `recompute.py --check-raw` mismatch 0 · แต่ละ GPU ≥ 20% (K8) |
+| split.json · DATA-CARD.md | `results/train/` | ✅ | 4,000 / 500 · `K6 self-check OK` |
+| train-log.csv · val-log.csv · train-config.json · curves.png | `results/train/` | ✅ 8.9 นาที | เวลา phase `train` ≤ 60 นาที ใน heartbeat |
+| adapter.tar.gz (Release `hw-final`) · model-card.json | `results/train/weights/` (ไม่ commit) · GitHub Release | ✅ model-card · ⏳ Release | sha256 ตรงกับ model-card |
+| val_predictions.jsonl | `results/train/` | ✅ f1 0.996 | `python ai/eval/recompute.py ...` |
+| COMPARE.md | [results/train/COMPARE.md](results/train/COMPARE.md) | ✅ | f1 ≥ 0.820 · ส่วนต่าง ≥ 0.050 |
+| baseline_predictions.jsonl · predictions.jsonl (200 · ORDER) | `results/quality/` | ✅ mismatch 0 · 48/52% | `recompute.py --check-raw` mismatch 0 · แต่ละ GPU ≥ 20% (K8) |
 | manifest.csv ชุดลับ | [results/quality/manifest.csv](results/quality/manifest.csv) | ✅ 200 แถว | – |
-| loadgen_raw.jsonl · summary.json · failover_timeline.json | `results/serving/` | ⏳ | `python ai/loadgen/summarize.py` ได้ summary.json ตรงเดิม |
-| nginx_access.log · nginx_error.log | `results/serving/` | ⏳ | ทุก request_id ใน predictions/loadgen อยู่ใน log · ป้าย `hw-77b-vhimlv` |
-| SERVING.md | [results/serving/SERVING.md](results/serving/SERVING.md) | 🟡 โครง | SLO ttft p95 ≤ 2,000 ms · speed p5 ≥ 15.0 · error < 1% |
-| E2E.md (โหมดจำลอง + GPU 10 ภาพ) | [results/deploy/E2E.md](results/deploy/E2E.md) | 🟡 ส่วนจำลองมีผล · ส่วน GPU โครง | – |
-| heartbeat · timelapse · `modal_instance_start.json` / `_end.json` | branch `evidence-live` (`evidence/live/`) | ⏳ มีแค่ `TAG` | recorder push ทุก ≤ 15 นาที (K3) · `final_push=ok` |
-| `instances_empty.txt` · `modal_billing.csv` · `modal_backcheck.mp4` | `hw/evidence/live/` (main) | ⏳ | หลัง heartbeat สุดท้าย |
-| train.mp4 · eval.mp4 · gpu-e2e.gif · gpu-load.gif · gpu-failover.gif | `hw/evidence/` | ⏳ | เบลอ key/อีเมล/ยอดเงิน |
-| cost.md | `results/cost.md` | ⏳ | ยอดตรงกับ `modal_billing.csv` |
+| loadgen_raw.jsonl · summary.json · failover_timeline.json | `results/serving/` | ✅ (`loadgen_raw.jsonl.gz` 57 MB → gzip) | `python ai/loadgen/summarize.py` ได้ summary.json ตรงเดิม |
+| nginx_access.log · nginx_error.log | `results/serving/` | ✅ | ทุก request_id ใน predictions/loadgen อยู่ใน log · ป้าย `hw-77b-vhimlv` |
+| SERVING.md | [results/serving/SERVING.md](results/serving/SERVING.md) | ✅ | SLO ttft p95 ≤ 2,000 ms · speed p5 ≥ 15.0 · error < 1% |
+| E2E.md (โหมดจำลอง + GPU 10 ภาพ) | [results/deploy/E2E.md](results/deploy/E2E.md) | ✅ | – |
+| heartbeat · timelapse · `modal_instance_start.json` / `_end.json` | branch `evidence-live` (`evidence/live/`) | ✅ heartbeat 697 บรรทัด · push ห่างสุด 10.9 นาที · timelapse 42 เฟรม · `final_push=ok` | recorder push ทุก ≤ 15 นาที (K3) · `final_push=ok` |
+| `instances_empty.txt` · `modal_billing.csv` · `modal_backcheck.mp4` | `hw/evidence/live/` (main) | ✅ instances_empty · backcheck · ⏳ billing | หลัง heartbeat สุดท้าย |
+| train.mp4 · eval.mp4 · gpu-e2e.gif · gpu-load.gif · gpu-failover.gif | `hw/evidence/` | ✅ GIF 3 ไฟล์ใน `hw/evidence/gif/` · train.mp4 · eval.mp4 ใน `evidence-live:evidence/live/timelapse/` | เบลอ key/อีเมล/ยอดเงิน |
+| cost.md | `results/cost.md` | ⏳ รอบิล Modal | ยอดตรงกับ `modal_billing.csv` |
 
 ### ระยะ D · ทดสอบ
 
@@ -85,7 +85,7 @@
 
 | สิ่งส่งมอบ | path | สถานะ | วิธีตรวจ |
 |---|---|---|---|
-| DELIVERY.md (ไฟล์นี้) | `hw/DELIVERY.md` | 🟡 ร่าง | – |
+| DELIVERY.md (ไฟล์นี้) | `hw/DELIVERY.md` | ✅ (เติม cost หลังบิลออก) | – |
 | tag `hw-final` + Release `adapter.tar.gz` | GitHub | ⏳ | `git ls-remote --tags origin hw-final` |
 | ลบ fine-grained token · ส่ง Google Form | – | ⏳ | ผู้สอบทำเอง |
 
@@ -100,7 +100,7 @@
 | US-03 ส่งชุดด่วน | Must | FR-02 · FR-03 · BR-G3 | TC-G3-1 · TC-G3-2 | ✅ 2/2 |
 | US-04 ลำดับ 4 : 1 | Must | FR-04 · BR-G4 | TC-G4-1 · TC-G4-2 | ✅ 2/2 |
 | US-05 บอกให้รอเมื่อคิวเต็ม | Must | FR-03 · FR-14 · BR-G6 | TC-G6-1 · TC-G6-2 | ✅ 2/2 |
-| US-06 ผลเสียหายและสรุปไทย | Must | FR-05 · FR-06 · FR-09 · FR-23 · BR-ANS | TC-MOCK-3 · TC-ANS-1 · TC-AI-1/2 · TC-GPU-1 | ✅ MOCK-3 · ⏳ GPU TODO(E2E.md) |
+| US-06 ผลเสียหายและสรุปไทย | Must | FR-05 · FR-06 · FR-09 · FR-23 · BR-ANS | TC-MOCK-3 · TC-ANS-1 · TC-AI-1/2 · TC-GPU-1 | ✅ MOCK-3 · ✅ GPU 10/10 |
 | US-07 สรุปของชุด | Must | FR-10 · BR-SUM | TC-SUM-1 · TC-SUM-2 | ✅ 2/2 |
 | US-08 ใช้โอกาสเสียหาย | Must | FR-06 · BR-R1a · BR-R1b | TC-R1-1…6 · TC-MOCK-3 | ✅ 7/7 |
 | US-09 ระดับ OK/WARN/ALERT | Must | FR-07 · BR-R1a · BR-R1b | TC-R1-1…6 | ✅ 6/6 |
@@ -116,11 +116,11 @@
 | US-19 อัตราปกติและสีแดง | Must | FR-12 · BR-G9 · BR-G10 | TC-G10-1 | ✅ (รวมค่าเหนือเส้น 66.7 ตาม PR-3) |
 | US-20 CSV | Should | FR-13 · BR-G11 | TC-G11-1 | ✅ 1/1 |
 | US-21 ลองซ้ำ | Must | FR-08 · FR-19 · BR-G5 | TC-G5-1 | ✅ 1/1 |
-| US-22 คำตอบเร็ว | Must | FR-22 · NFR-01 · NFR-02 · NFR-03 | TC-GPU-1 · `summary.json` | ⏳ TODO(summary.json) |
-| US-23 ความแม่นของโมเดล | Must | FR-23 · NFR-04 · NFR-05 · NFR-06 · NFR-13 | TC-AI-1 · TC-AI-2 · `COMPARE.md` | ⏳ TODO(COMPARE.md · hw_checker) |
-| US-24 ปกป้องข้อมูลและ key | Must | FR-05 · FR-22 · NFR-09 · NFR-10 | TC-SEC-1 · TC-G12-2 | ✅ TC-SEC-1 `RESULT clean` · TC-G12-2 · 🟡 รันซ้ำหลังปิดงาน |
-| US-25 เช่าเครื่องครั้งเดียว | Should | NFR-06 · NFR-10 | `instances_empty.txt` · cost.md | ⏳ TODO(modal_billing.csv) |
-| US-26 Failover | Could | FR-14 · FR-22 · NFR-11 | TC-LB-2 (จำลอง) · TC-GPU-2 | ✅ จำลอง · ⏳ GPU TODO(failover_timeline.json) |
+| US-22 คำตอบเร็ว | Must | FR-22 · NFR-01 · NFR-02 · NFR-03 | TC-GPU-1 · `summary.json` | ✅ c1 8 · c2 256 · c3 512 |
+| US-23 ความแม่นของโมเดล | Must | FR-23 · NFR-04 · NFR-05 · NFR-06 · NFR-13 | TC-AI-1 · TC-AI-2 · `COMPARE.md` | ✅ val 0.996 (+0.871) · ชุดลับรอ hw_checker |
+| US-24 ปกป้องข้อมูลและ key | Must | FR-05 · FR-22 · NFR-09 · NFR-10 | TC-SEC-1 · TC-G12-2 | ✅ TC-SEC-1 `RESULT clean` (หลังรอบ GPU) · TC-G12-2 |
+| US-25 เช่าเครื่องครั้งเดียว | Should | NFR-06 · NFR-10 | `instances_empty.txt` · cost.md | ✅ sandbox เดียว · ลบแล้ว · ⏳ billing |
+| US-26 Failover | Could | FR-14 · FR-22 · NFR-11 | TC-LB-2 (จำลอง) · TC-GPU-2 | ✅ จำลอง · ✅ GPU error [40, 90) = 0 |
 
 ## 4. ผลการทดสอบเว็บ (โหมดจำลอง)
 
@@ -136,39 +136,40 @@
 
 | NFR | เกณฑ์ | ผล | หลักฐาน |
 |---|---|---|---|
-| NFR-01 · 02 · 03 | ttft p95 ≤ 2,000 ms · speed p5 ≥ 15.0 tok/s · error < 1% | c1 = TODO(summary.json) · c2 = TODO(summary.json) · c3 = TODO(summary.json) | [SERVING.md](results/serving/SERVING.md) |
-| NFR-04 | f1_damaged ≥ 0.820 (ชุดลับ 200) | TODO(hw_checker) · val TODO(val_predictions.jsonl) | [COMPARE.md](results/train/COMPARE.md) |
-| NFR-05 | trained − baseline ≥ 0.050 | TODO(hw_checker) · val TODO(val_predictions.jsonl) | COMPARE.md |
-| NFR-06 | phase `train` ≤ 60 นาที | TODO(heartbeat.jsonl) | `train-log.csv` · heartbeat |
-| NFR-11 | failover error [40, 90) = 0 | TODO(summary.json failover) | `failover_timeline.json` · `gpu-failover.gif` |
-| เว็บโหมด GPU | 10 ภาพแรกของ ORDER ครบ · request_id อยู่ใน log | TODO(E2E.md) | [E2E.md](results/deploy/E2E.md) |
+| NFR-01 · 02 · 03 | ttft p95 ≤ 2,000 ms · speed p5 ≥ 15.0 tok/s · error < 1% | capacity c1 = **8** · c2 = **256** · c3 = **512** · error 0 ทุกขั้น | [SERVING.md](results/serving/SERVING.md) |
+| NFR-04 | f1_damaged ≥ 0.820 (ชุดลับ 200) | ชุดลับ: hw_checker · val **0.996** | [COMPARE.md](results/train/COMPARE.md) |
+| NFR-05 | trained − baseline ≥ 0.050 | ชุดลับ: hw_checker · val **+0.871** | COMPARE.md |
+| NFR-06 | phase `train` ≤ 60 นาที | **8.9 นาที** | `train-log.csv` · heartbeat |
+| NFR-11 | failover error [40, 90) = 0 | **0** (N_f 256 · 76 stream ขาดในช่วง [30, 40) ตามที่โจทย์ยอม) | `failover_timeline.json` · `gpu-failover.gif` |
+| เว็บโหมด GPU | 10 ภาพแรกของ ORDER ครบ · request_id อยู่ใน log | **10/10** · ERROR 0 · request_id 10/10 | [E2E.md](results/deploy/E2E.md) |
 
 ## 6. สิ่งที่ยังไม่ผ่านหรือยังไม่ได้ทำ
 
 | # | เรื่อง | ผลกระทบ | ทางแก้ |
 |---|---|---|---|
-| 1 | ระยะ M/C บน GPU ยังไม่ได้รัน | NFR-01…06 · 11 ยังไม่มีผล | Runbook บน Modal |
+| 1 | ~~ระยะ M/C บน GPU ยังไม่ได้รัน~~ ✅ รันแล้ว 2026-12-19 | f1 ชุดลับยังไม่รู้จนกว่า hw_checker ตรวจ | – |
 | 2 | ~~`hw/app/dashboard/` ว่าง~~ ✅ `6064f65` | – | – |
 | 3 | ~~`hw/agent-team/` ว่าง · PROMPTS B3 placeholder~~ ✅ ทำแล้ว · ⚠️ ไม่ได้รัน agent-team จริง ledger จึงละเอียดแค่ระดับ commit | อาจไม่ได้คะแนนเต็มส่วน B3 (multi-account) | – |
 | 4 | ~~ยังไม่มีโค้ดที่เขียน `model-card.json`~~ ✅ `hw/app/ai/train/write_model_card.py` (เรียกใน teardown หลัง tar · ทดสอบ sha256 ตรงกับ `shasum` แล้ว) | – | – |
-| 5 | Codex review B09 (train_lora.py) ยังรอเจ้าของไฟล์ตัดสิน 3 ข้อ ([ledger](agent-team/ledger.jsonl)) | ข้อ 1 ไม่เกิดกับค่า default | ตัดสินก่อนเทรนบน GPU |
-| 6 | ยังไม่ได้พิสูจน์ว่า vLLM โหลด adapter ได้ | ถ้าโหลดไม่ได้ จะเสียเวลาบน GPU | ช่วง setup เปิด vLLM ด้วย adapter จาก dry-run แล้วยิง 1 คำขอ |
-| 7 | `loadgen.py failover_run()` อ้าง `~/hw/logs/vllm_gpu1.pid` และ `start_vllm.sh` | ถ้า path ใน sandbox ไม่ตรง การ kill จะไม่เกิด | ตรวจใน sandbox ก่อนขั้น failover |
+| 5 | ~~Codex review B09 รอตัดสิน~~ ✅ แก้ข้อ 2 · 3 (`6726498`) · ข้อ 1 ไม่แก้ ([ledger](agent-team/ledger.jsonl)) | – | – |
+| 6 | ~~ยังไม่ได้พิสูจน์ว่า vLLM โหลด adapter ได้~~ ✅ ช่วง setup โหลด adapter dry-run แล้วได้ JSON + logprobs | – | – |
+| 7 | ~~failover kill path~~ ✅ หยุด 8002 ที่ +30.0 s · เปิดกลับ +91 s | – | – |
+| 8 | สคริปต์ GPU E2E รอบแรกล้ม (รอ URL เปลี่ยน) ทำให้ 10 ภาพเดิมถูกส่งเข้าโมเดลซ้ำ 1 รอบ | ไม่กระทบ predictions (สร้างก่อน) · บันทึกใน E2E.md | แก้สคริปต์ให้รอ `submit-ok` |
 
 ## 7. สิ่งที่ใช้แทนหลักฐานของ Vast.ai (ใช้ Modal)
 
-ผู้สอนยืนยันว่าเงื่อนไขคือ **multi-GPU และห้ามเทรนบนเครื่องตัวเอง** ส่วนผู้ให้บริการไม่จำเป็นต้องเป็น Vast.ai งานนี้จึงใช้ Modal Sandbox 1 ตัว (2 GPU · TODO(modal_instance_start.json: รุ่น GPU)) แทนเครื่องเช่า 1 เครื่อง (แนวเดียวกับแทร็ก A)
+ผู้สอนยืนยันว่าเงื่อนไขคือ **multi-GPU และห้ามเทรนบนเครื่องตัวเอง** ส่วนผู้ให้บริการไม่จำเป็นต้องเป็น Vast.ai งานนี้จึงใช้ Modal Sandbox 1 ตัว (2 × NVIDIA L40S 46 GB · CPU 8 · RAM 32 GiB) แทนเครื่องเช่า 1 เครื่อง (แนวเดียวกับแทร็ก A)
 
 | Spec (Vast.ai) | ที่ใช้แทน |
 |---|---|
-| instance id · label | sandbox id TODO(modal_instance_start.json) ส่งให้ recorder ด้วย `--instance-id` · label `hw-77b-vhimlv` เป็น tag ของ sandbox และชื่อ app |
+| instance id · label | sandbox id `sb-GPqceDBym4vg8LZ2tiKDLl` ส่งให้ recorder ด้วย `--instance-id` · label `hw-77b-vhimlv` เป็น tag ของ sandbox และชื่อ app |
 | `vast_instance_start.json` / `_end.json` | `modal_instance_start.json` / `modal_instance_end.json` (ไม่มีค่าลับ) |
 | หน้ารายการเครื่อง → `instances_empty.txt` | `Sandbox.list` · `modal app list` · `modal container list` หลังลบ (ต้องหลัง heartbeat สุดท้าย) |
 | `vast_billing.csv` | `modal_billing.csv` จาก `modal billing report` (รายชั่วโมงแยก resource) |
 | `vast_backcheck.mp4` | `modal_backcheck.mp4` (หน้า Usage/Billing และ Apps ของ Modal ที่ไม่มีเครื่องทำงาน) |
 | SSH tunnel ไป `:8080` | tunnel https ของ Modal ไป NGINX `:8080` · NGINX ยังตรวจ `Authorization: Bearer` ทุกคำขอ |
 | FR-15 build-stamp แสดง instance id ของ Vast.ai | แสดง sandbox id ของ Modal (`GPU_INSTANCE_ID`) · `.env.example` ใช้ `GPU_INSTANCE_ID` แล้ว |
-| ค่า disk ใน cost | Modal คิด CPU และหน่วยความจำแทน ([cost.md](results/cost.md) TODO) |
+| ค่า disk ใน cost | Modal คิด CPU และหน่วยความจำแทน ([cost.md](results/cost.md)) |
 
 ## 8. Checklist E2 · ตรวจตัวเองก่อนส่ง
 
@@ -212,4 +213,4 @@
 ## ข้อควรระวัง
 
 - recorder hash **ทุกไฟล์ใต้ `~/hw/results`** บนเครื่อง GPU ลง heartbeat · ไฟล์โครง COMPARE.md / SERVING.md / E2E.md อยู่ใน `hw/results/` แล้ว ถ้าส่งขึ้นเครื่อง GPU แล้วมาแก้บนเครื่องเราหลังลบเครื่อง sha จะไม่ตรงกับ heartbeat
-- ทางเลือก: (ก) เติมตัวเลขให้เสร็จบนเครื่อง GPU ก่อน teardown หรือ (ข) ไม่ส่งไฟล์ `.md` เหล่านี้ขึ้น `~/hw/results` บนเครื่อง GPU (แล้วเติมบนเครื่องเรา) · TODO(ตัดสินใจก่อนเริ่ม Runbook)
+- ทางเลือก: (ก) เติมตัวเลขให้เสร็จบนเครื่อง GPU ก่อน teardown หรือ (ข) ไม่ส่งไฟล์ `.md` เหล่านี้ขึ้น `~/hw/results` บนเครื่อง GPU (แล้วเติมบนเครื่องเรา) · **เลือก (ข)** · ไฟล์ใน `results/` ที่มาจากเครื่อง GPU ตรงกับ sha ใน heartbeat ทุกไฟล์

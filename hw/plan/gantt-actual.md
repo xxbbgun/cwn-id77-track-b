@@ -1,6 +1,6 @@
 # Gantt จริงเทียบแผน · StormEye (`hw-77b-vhimlv`)
 
-> **ฉบับร่าง (19 ธ.ค. 2569)** สร้างจาก `git log --date=iso` ของ commit ที่มีตอนนี้ (3 commit บน `main`) · **จะสร้างใหม่ตอนปิดงาน** หลัง Runbook GPU และ commit สุดท้าย
+> สร้างจาก `git log` (18 commit ถึง `ea87407`) และ phase GPU จาก `evidence-live:evidence/live/heartbeat.jsonl` ด้วย `python3 hw/plan/gantt_actual.py --heartbeat <heartbeat.jsonl>` → [gantt-actual.png](gantt-actual.png) · ตาราง commit ข้อ 1 แสดงเฉพาะช่วงสร้างระบบ (ดูทั้งหมดในภาพ)
 > แผนอ้างอิง: [PLAN.md](PLAN.md) · [gantt-plan.png](gantt-plan.png) · [blocks.json](blocks.json) (makespan ตามแผน 210 นาที)
 
 ## 1. ที่มาของข้อมูล
@@ -15,7 +15,7 @@ git log --date=iso --format='%h|%ad|%s' main
 | `cbe363c` | 2026-12-18 23:24 | hw/app: StormEye web (Next.js + Outbox dispatcher), mock-ai, nginx, ai/ train/eval/serve/loadgen | B01–B12 (โค้ด) |
 | `c3d58fb` | 2026-12-19 02:21 | hw/test: Playwright E2E 41 TCs + GIF evidence, BUG_MODE hunt, readable batch UI | B13 + ระยะ D4/D5 บางส่วน |
 
-- เวลาเริ่ม/จบรายบล็อกจริงต้องใช้ล็อกของ agent-team: TODO(hw/agent-team/ledger.jsonl · state) · ตอนนี้ `hw/agent-team/` ยังว่าง จึงแสดงแค่ระดับ commit
+- ไม่ได้รัน agent-team ใน container จึงไม่มีเวลาเริ่ม/จบรายบล็อก · [ledger.jsonl](../agent-team/ledger.jsonl) สร้างจาก git log และ review จึงละเอียดแค่ระดับ commit
 - แผนจัดตารางแบบ list scheduling (S = 15 · M = 30 · L = 50 นาที · `claude-a` = cyolo/image · `claude-b` = yolo · `codex` = review) โดยวาง T0 = commit `6b83cba`
 
 ## 2. Gantt (แผนรายบล็อก · จริงระดับ commit)
@@ -51,7 +51,7 @@ gantt
     ระยะ D ต่อ (CHARTERS/PLAN-REVIEW) :active, a3, 2026-12-19 02:21, 2026-12-19 12:00
 ```
 
-> แถบ "ระยะ D ต่อ" ใช้เวลาจบชั่วคราว · ระยะ GPU (M/C) และส่งมอบ (E) ยังไม่เกิด จะเพิ่มตอนสร้างใหม่
+> Mermaid นี้แสดงช่วงสร้างระบบ · ระยะ GPU และส่งมอบดูใน [gantt-actual.png](gantt-actual.png) (แถบสีแดง = phase จาก heartbeat)
 
 ## 3. เทียบแผนกับจริง
 
@@ -60,8 +60,8 @@ gantt
 | B01–B12 (โค้ดรวมระบบ) | 0 → 180 นาที (จบ 00:37) | 0 → 107 นาที (commit 23:24) | **−73 นาที** | commit รวมทุกบล็อกในครั้งเดียว · B09 เขียนโค้ดแล้วแต่ยังไม่ได้รันจริงบน GPU |
 | B13 Playwright + GIF | 180 → 210 นาที (จบ 01:07) | 107 → 284 นาที (commit 02:21) | **+74 นาที** | รวมรอบแก้: `fail2` นับข้าม replica (`X-Attempt`) · nginx resolve IP เก่า · `to_gif.sh` · ปรับ UI ให้อ่านง่าย · ล่าบั๊ก `BUG_MODE=1` ([TEST-REPORT.md](../test/TEST-REPORT.md)) |
 | makespan B01–B13 | 210 นาที | 284 นาที | +74 นาที (+35%) | เส้นทางวิกฤตจริงย้ายมาอยู่ที่ B13 (รอบแก้) แทนการรอบัญชี |
-| ระยะ M/C (GPU · Modal) | Runbook 2.5–3 ชม. | TODO(heartbeat.jsonl: เวลาแต่ละ phase) | TODO | เปลี่ยนจาก Vast.ai เป็น Modal Sandbox 2 GPU |
-| ระยะ E (ส่งมอบ) | ก่อน 2026-12-20 18:00 | TODO(git log หลัง tag `hw-final`) | TODO | |
+| ระยะ M/C (GPU · Modal) | Runbook 2.5–3 ชม. | 07:31 → 08:50 ICT = **78 นาที** (setup 4.6 · train 8.9 · eval 5.0 · serve 8.0 · load 43.5 · failover 3.3 · teardown 5.1) | **−72 ถึง −102 นาที** | เปลี่ยนจาก Vast.ai เป็น Modal Sandbox 2 GPU |
+| ระยะ E (ส่งมอบ) | ก่อน 2026-12-20 18:00 | เอกสารผล GPU 08:59 ICT 19 ธ.ค. · tag `hw-final` หลังบิล Modal ออก | เร็วกว่ากำหนด > 1 วัน | |
 
 ## 4. วิธีสร้างใหม่ตอนปิดงาน
 

@@ -64,4 +64,27 @@ B01 → B03 → B04 → B05/B06/B07 → B08–B11 → B12 (clone ใหม่ + 
 
 ## M · C · E · GPU และส่งมอบ
 
-ใช้ Runbook ใน [app/ai/modal_box/README.md](app/ai/modal_box/README.md) · จะเติมคำสั่งที่ใช้จริงหลังรันบน Modal
+ใช้ Runbook ใน [app/ai/modal_box/README.md](app/ai/modal_box/README.md) · Claude Code (session StormEye) สั่งทุกขั้นผ่าน `box.py` บนเครื่องเรา · ผู้สอบสั่งเริ่มด้วยข้อความ "โอเคเข้าใจแล้วเริ่มgpuได้เลย"
+
+พรอมต์ของผู้สอบที่กำหนดขั้นนี้ (ตามลำดับ):
+- "แก้ทุกอย่างให้เสร็จตามแผนก่อนจะ เริ่ม GPU … ส่วนtoken ที่ใช้ ราว $12–15 ใช้น้อยกว่านี้ได้มั้ย" → เลือก L40S × 2 · CPU 8 · RAM 32 GB · timeout 3 ชม.
+- "ถ้าผ่านแล้วเหลือrun gpuบอกหน่อย" → dry-run บน CPU (ปกติ · guard ก่อน/หลัง checkpoint) และ `box.py build`
+- "โอเคเข้าใจแล้วเริ่มgpuได้เลย" → Runbook ทั้งหมดในครั้งเดียว
+- "แก้ไขreadme ด้วยนะ ชื่อ-นามสกุล … รหัสพนักงาน …" → README · submission.json · DELIVERY
+
+คำสั่งที่ใช้จริงตามลำดับใน [modal_box/README.md](app/ai/modal_box/README.md) (`$B` = `MODAL_CPU=8 MODAL_MEMORY_MB=32768 MODAL_TIMEOUT_H=3 python hw/app/ai/modal_box/box.py`):
+
+```bash
+$B up && $B boot                                   # sb-GPqceDBym4vg8LZ2tiKDLl · L40S:2 · recorder งานแรก · cuda True 2
+$B put … hidden_eval.zip; $B sh '… sha256sum -c …'  # ชุดลับ 201 ไฟล์ · manifest OK
+$B bg prep "python ai/train/prepare_data.py --manifest ~/hidden_eval/manifest.csv"   # 4000/500 · K6 self-check OK
+$B sh "torchrun --nproc_per_node 2 ai/train/train_lora.py --dry-run --results-dir /tmp/dry"
+$B phase train; $B bg train "torchrun --nproc_per_node 2 ai/train/train_lora.py"
+$B phase eval;  start_vllm.sh 0/1 256 · start_nginx.sh c3 · eval_val.py · run_hidden.py --model baseline|trained
+$B phase serve; $B url / $B id → .env (AI_MODE=gpu) → npx playwright test -c hw/test/e2e/gpu/gpu.config.ts
+$B phase load;  loadgen.py --config c1 → c2 → c3 · summarize.py
+$B phase failover; loadgen.py --config failover --users 256 · summarize.py
+tar adapter.tar.gz · write_model_card.py; $B phase teardown; $B get ~/hw/results ~/.hw77b/pulled; $B down
+```
+
+หลังลบเครื่อง: คัดลอก `results/` (ตรวจ sha ทั้ง 22 ไฟล์) · gzip `loadgen_raw.jsonl` · `modal app list` / `container list` → `instances_empty.txt` · `backcheck.py` → `modal_backcheck.mp4` · เขียน COMPARE / SERVING / E2E บนเครื่องเรา (ทางเลือก (ข))
