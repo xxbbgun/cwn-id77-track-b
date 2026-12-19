@@ -3,7 +3,7 @@
 ผู้จัดทำ: กันติชา ศรีสุพรรณทอง · รหัสพนักงาน 33841 · เลขผู้สอบ 77 · ป้ายเครื่อง `hw-77b-vhimlv`
 อ้างอิง: [USER-STORIES](docs/USER-STORIES.md) · [REQUIREMENTS](docs/REQUIREMENTS.md) · [DESIGN](docs/DESIGN.md) · [PLAN](plan/PLAN.md) · [TEST-PLAN](test/TEST-PLAN.md) · [TEST-REPORT](test/TEST-REPORT.md) · [PLAN-REVIEW](test/PLAN-REVIEW.md)
 
-> **สถานะ (19 ธ.ค. 2569):** เว็บโหมดจำลองและรอบ GPU บน Modal (2 × L40S) มีผลครบ · เหลือ cost.md (บิล Modal ออกหลังลบเครื่อง ≥ 1 ชม.) และ tag `hw-final` · กำหนดส่ง **2026-12-20 18:00**
+> **สถานะ (19 ธ.ค. 2569):** เว็บโหมดจำลองและรอบ GPU บน Modal (2 × L40S) มีผลครบ · ค่าเช่า GPU รวม **$6.06** · tag `hw-final` + Release `adapter.tar.gz` · กำหนดส่ง **2026-12-20 18:00**
 
 ## 1. สรุปสำหรับผู้บริหาร
 
@@ -18,7 +18,7 @@
   - Serving: ความจุ c1 / c2 / c3 = **8 / 256 / 512** ผู้ใช้พร้อมกัน · error 0 ทุกขั้น · failover error ช่วง [40, 90) = **0**
   - เว็บโหมด GPU: **10 / 10** ภาพ · ERROR 0 · request_id ทุกตัวอยู่ใน nginx log
 - **คุณภาพโมเดล:** ชุด val 500 ภาพ f1_damaged **0.996** เทียบ Baseline 0.125 (**+0.871**) · ชุดลับ 200 ภาพตอบครบ JSON พัง 0 · f1 ชุดลับคำนวณโดย `hw_checker` (เกณฑ์ ≥ 0.820 · ส่วนต่าง ≥ +0.050)
-- **ข้อสรุป:** ผ่านทุกเกณฑ์ที่วัดได้บนเครื่องเรา · ระบบ 2 GPU รับผู้ใช้พร้อมกันได้อย่างน้อย 512 คนตาม SLO และถ้า GPU ใบหนึ่งล่มยังตอบต่อได้โดยไม่มี error · ค่าเช่าทั้งหมด: [cost.md](results/cost.md) จาก `modal_billing.csv`
+- **ข้อสรุป:** ผ่านทุกเกณฑ์ที่วัดได้บนเครื่องเรา · ระบบ 2 GPU รับผู้ใช้พร้อมกันได้อย่างน้อย 512 คนตาม SLO และถ้า GPU ใบหนึ่งล่มยังตอบต่อได้โดยไม่มี error · ค่าเช่าทั้งหมด **$6.06** (2 × L40S 78.6 นาที · GPU $5.21 · CPU + RAM $0.84 · egress $0.01) จาก [cost.md](results/cost.md) / `modal_billing.csv`
 
 ## 2. ดัชนีสิ่งส่งมอบ
 
@@ -29,7 +29,7 @@
 | สิ่งส่งมอบ | path | สถานะ | วิธีตรวจ |
 |---|---|---|---|
 | README (แทร็ก A ข้อ 1 RoadCount / แทร็ก B ข้อ 6 StormEye · ชื่อ · รหัส) | [README.md](../README.md) | ✅ | เปิดอ่าน · ลิงก์ DELIVERY.md ใช้ได้ |
-| submission.json | [submission.json](../submission.json) | 🟡 ชื่อ/รหัสครบ · `hw_final_commit` ใส่หลังติด tag | ใส่หลังติด tag `hw-final` |
+| submission.json | [submission.json](../submission.json) | ✅ `hw_final_commit` = commit ก่อนหน้า tag 1 ตัว (ไฟล์ใส่ hash ของ commit ตัวเองไม่ได้) | commit ที่ tag ต่างจาก `hw_final_commit` แค่บรรทัดนี้ |
 | User Story ≥ 15 (มีบทพูดอ้างอิง) | [docs/USER-STORIES.md](docs/USER-STORIES.md) | ✅ 26 เรื่อง | นับหัวข้อ `### US-` |
 | Requirement FR · BR (ค่าขอบ 3 จุด) · NFR ≥ 6 · trace | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | ✅ FR 23 · BR 20 · NFR 13 | ตารางหัวข้อ 4 |
 | Design (Mermaid 4 ภาพ · API contract · Outbox · ข้อกำหนดเว็บ) | [docs/DESIGN.md](docs/DESIGN.md) | ✅ | render Mermaid บน GitHub |
@@ -56,7 +56,7 @@
 | prompt spec | [results/train/prompt.md](results/train/prompt.md) | ✅ | ข้อความตรงกับ `ai/common/prompt.py` และ `web/lib/prompt.ts` |
 | split.json · DATA-CARD.md | `results/train/` | ✅ | 4,000 / 500 · `K6 self-check OK` |
 | train-log.csv · val-log.csv · train-config.json · curves.png | `results/train/` | ✅ 8.9 นาที | เวลา phase `train` ≤ 60 นาที ใน heartbeat |
-| adapter.tar.gz (Release `hw-final`) · model-card.json | `results/train/weights/` (ไม่ commit) · GitHub Release | ✅ model-card · ⏳ Release | sha256 ตรงกับ model-card |
+| adapter.tar.gz (Release `hw-final`) · model-card.json | `results/train/weights/` (ไม่ commit) · GitHub Release | ✅ model-card · Release `hw-final` | sha256 ตรงกับ model-card |
 | val_predictions.jsonl | `results/train/` | ✅ f1 0.996 | `python ai/eval/recompute.py ...` |
 | COMPARE.md | [results/train/COMPARE.md](results/train/COMPARE.md) | ✅ | f1 ≥ 0.820 · ส่วนต่าง ≥ 0.050 |
 | baseline_predictions.jsonl · predictions.jsonl (200 · ORDER) | `results/quality/` | ✅ mismatch 0 · 48/52% | `recompute.py --check-raw` mismatch 0 · แต่ละ GPU ≥ 20% (K8) |
@@ -66,9 +66,9 @@
 | SERVING.md | [results/serving/SERVING.md](results/serving/SERVING.md) | ✅ | SLO ttft p95 ≤ 2,000 ms · speed p5 ≥ 15.0 · error < 1% |
 | E2E.md (โหมดจำลอง + GPU 10 ภาพ) | [results/deploy/E2E.md](results/deploy/E2E.md) | ✅ | – |
 | heartbeat · timelapse · `modal_instance_start.json` / `_end.json` | branch `evidence-live` (`evidence/live/`) | ✅ heartbeat 697 บรรทัด · push ห่างสุด 10.9 นาที · timelapse 42 เฟรม · `final_push=ok` | recorder push ทุก ≤ 15 นาที (K3) · `final_push=ok` |
-| `instances_empty.txt` · `modal_billing.csv` · `modal_backcheck.mp4` | `hw/evidence/live/` (main) | ✅ instances_empty · backcheck · ⏳ billing | หลัง heartbeat สุดท้าย |
+| `instances_empty.txt` · `modal_billing.csv` · `modal_backcheck.mp4` | `hw/evidence/live/` (main) · `evidence-live` commit ปิดงาน `428709f` | ✅ ทั้ง 3 ไฟล์ | หลัง heartbeat สุดท้าย · commit ปิดงานเพิ่มแค่ 3 ไฟล์นี้ (ขั้นที่ 7 ข้อ 6) |
 | train.mp4 · eval.mp4 · gpu-e2e.gif · gpu-load.gif · gpu-failover.gif | `hw/evidence/` | ✅ GIF 3 ไฟล์ใน `hw/evidence/gif/` · train.mp4 · eval.mp4 ใน `evidence-live:evidence/live/timelapse/` | เบลอ key/อีเมล/ยอดเงิน |
-| cost.md | `results/cost.md` | ⏳ รอบิล Modal | ยอดตรงกับ `modal_billing.csv` |
+| cost.md | `results/cost.md` | ✅ $6.0556 · K12 ต่างจาก heartbeat +0.4% | ยอดตรงกับ `modal_billing.csv` |
 
 ### ระยะ D · ทดสอบ
 
@@ -85,9 +85,9 @@
 
 | สิ่งส่งมอบ | path | สถานะ | วิธีตรวจ |
 |---|---|---|---|
-| DELIVERY.md (ไฟล์นี้) | `hw/DELIVERY.md` | ✅ (เติม cost หลังบิลออก) | – |
-| tag `hw-final` + Release `adapter.tar.gz` | GitHub | ⏳ | `git ls-remote --tags origin hw-final` |
-| ลบ fine-grained token · ส่ง Google Form | – | ⏳ | ผู้สอบทำเอง |
+| DELIVERY.md (ไฟล์นี้) | `hw/DELIVERY.md` | ✅ | – |
+| tag `hw-final` + Release `adapter.tar.gz` | GitHub | ✅ | `git ls-remote --tags origin hw-final` |
+| ลบ fine-grained token · ส่ง Google Form | – | ✅ ลบ token + Modal secret แล้ว · ⏳ Google Form | ผู้สอบทำเอง |
 
 ## 3. ตาราง User Story → Requirement → Test Case → ผล
 
@@ -119,7 +119,7 @@
 | US-22 คำตอบเร็ว | Must | FR-22 · NFR-01 · NFR-02 · NFR-03 | TC-GPU-1 · `summary.json` | ✅ c1 8 · c2 256 · c3 512 |
 | US-23 ความแม่นของโมเดล | Must | FR-23 · NFR-04 · NFR-05 · NFR-06 · NFR-13 | TC-AI-1 · TC-AI-2 · `COMPARE.md` | ✅ val 0.996 (+0.871) · ชุดลับรอ hw_checker |
 | US-24 ปกป้องข้อมูลและ key | Must | FR-05 · FR-22 · NFR-09 · NFR-10 | TC-SEC-1 · TC-G12-2 | ✅ TC-SEC-1 `RESULT clean` (หลังรอบ GPU) · TC-G12-2 |
-| US-25 เช่าเครื่องครั้งเดียว | Should | NFR-06 · NFR-10 | `instances_empty.txt` · cost.md | ✅ sandbox เดียว · ลบแล้ว · ⏳ billing |
+| US-25 เช่าเครื่องครั้งเดียว | Should | NFR-06 · NFR-10 | `instances_empty.txt` · cost.md | ✅ sandbox เดียว · ลบแล้ว · $6.06 |
 | US-26 Failover | Could | FR-14 · FR-22 · NFR-11 | TC-LB-2 (จำลอง) · TC-GPU-2 | ✅ จำลอง · ✅ GPU error [40, 90) = 0 |
 
 ## 4. ผลการทดสอบเว็บ (โหมดจำลอง)
@@ -177,7 +177,7 @@
 
 **Repository และความลับ**
 - [ ] README มีแทร็ก A: ข้อ 1 RoadCount / แทร็ก B: ข้อ 6 StormEye · ชื่อ-นามสกุล · รหัสพนักงาน (ไม่ใช่ placeholder)
-- [ ] `submission.json` ครบ · `hw_final_commit` ตรงกับ tag `hw-final`
+- [ ] `submission.json` ครบ · `hw_final_commit` = parent ของ commit ที่ tag `hw-final` ชี้ · Google Form กรอก commit ของ tag
 - [ ] ไม่มี `.env` · API key · token · storage state ในทุก branch (`bash hw/test/check_secrets.sh` → `RESULT clean`) (NFR-09 · หัก 10)
 - [ ] `nginx*.conf` ที่ commit ใช้ `<AI_API_KEY>` แทนค่าจริง
 - [ ] ไม่ commit ภาพชุดลับ / weights (มีแค่ Release `adapter.tar.gz`)

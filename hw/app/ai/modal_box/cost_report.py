@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import json
+import os
 import re
 import sys
 from collections import defaultdict
@@ -19,6 +20,7 @@ MAIN_APP = "hw-77b-vhimlv"
 NONCE = "vhimlv0njuff"
 PREFIX = "hw-77b-"
 NON_GPU = ("CPU", "Memory", "Network Egress")
+CLOSING = os.environ.get("CLOSING_COMMIT", "")  # short sha of the closing commit on evidence-live
 
 
 def gpu_cost(res: dict) -> float:
@@ -77,6 +79,12 @@ def main(bill_csv, hb_path, start_json, end_json, empty_txt):
     hw_desc = (f"{n_gpu} × {smi[0].split(',')[2].strip()} ({smi[0].split(',')[3].strip()} ต่อใบ · driver {smi[0].split(',')[4].strip()})"
                if smi else f"2 × {gpu_res}")
     dur_h = (deleted - created).total_seconds() / 3600
+    # with a known start time, rate = billed cost / rented hours (an hour bucket is only full if the run spans it)
+    if start.get("created_utc"):
+        rate, gpu_rate = (gpu + cpu + mem) / dur_h, gpu / dur_h
+        cpu_rate, mem_rate = cpu / dur_h, mem / dur_h
+    else:
+        cpu_rate, mem_rate = full.get("CPU", 0), full.get("Memory", 0)
     hb0, hb1 = ts(hb[0]["ts_utc"]), ts(hb[-1]["ts_utc"])
     hb_h = (hb1 - hb0).total_seconds() / 3600
     complete = max(hours) >= deleted.strftime("%Y-%m-%dT%H:00:00")
@@ -102,9 +110,9 @@ def main(bill_csv, hb_path, start_json, end_json, empty_txt):
     w(f"| heartbeat แรก / สุดท้าย (UTC) | `{hb[0]['ts_utc']}` / `{hb[-1]['ts_utc']}` ({len(hb)} บรรทัด) |")
     w(f"| เวลาลบ sandbox (UTC · `instances_empty.txt`) | `{deleted:%Y-%m-%dT%H:%M:%SZ}` |")
     w(f"| ระยะเวลาเช่ารวม | **`{dur_h * 3600:,.0f} s` = `{dur_h * 60:.2f} นาที` = `{dur_h:.4f} ชั่วโมง`** |")
-    w(f"| อัตรา GPU ({gpu_res} × {n_gpu} · ตามบิล) | `${gpu_rate:.4f} / ชั่วโมง` |")
-    w(f"| อัตรา CPU ({start['cpu']:g} core) | `${full.get('CPU', 0):.4f} / ชั่วโมง` |")
-    w(f"| อัตราหน่วยความจำ ({start['memory_mb'] // 1024} GiB) | `${full.get('Memory', 0):.4f} / ชั่วโมง` |")
+    w(f"| อัตรา GPU ({gpu_res} × {n_gpu} · ยอดในบิล ÷ ระยะเวลาเช่า) | `${gpu_rate:.4f} / ชั่วโมง` |")
+    w(f"| อัตรา CPU ({start['cpu']:g} core) | `${cpu_rate:.4f} / ชั่วโมง` |")
+    w(f"| อัตราหน่วยความจำ ({start['memory_mb'] // 1024} GiB) | `${mem_rate:.4f} / ชั่วโมง` |")
     w(f"| อัตรารวมต่อชั่วโมง (ไม่รวมรับส่งข้อมูล) | **`${rate:.4f} / ชั่วโมง`** |")
     w("| Disk | Modal ไม่คิดค่า disk ของ sandbox แยก (`$0`) |")
     w("| รับส่งข้อมูล (Network Egress) | `$0.04 / GiB` |\n")
@@ -147,12 +155,12 @@ def main(bill_csv, hb_path, start_json, end_json, empty_txt):
           f"| `${r.get('Network Egress', 0):.6f}` | `${sum(r.values()):.4f}` |")
     w("")
     w("## หลักฐานที่เก็บไว้\n")
-    w("branch `evidence-live` (recorder push ระหว่างรัน · ไม่ได้แก้หลังลบเครื่อง):")
+    w(f"branch `evidence-live` (recorder push ระหว่างรัน · หลัง heartbeat สุดท้ายมีแค่ commit ปิดงาน{' `' + CLOSING + '`' if CLOSING else ''} ที่ push จากเครื่องเรา เพิ่ม 3 ไฟล์ปิดงานด้านล่าง ไม่แก้ไฟล์อื่น):")
     w("- `evidence/live/modal_instance_start.json` · `modal_instance_end.json` (ไม่มีค่าลับ · แทน `vast_instance_*.json`)")
     w(f"- `evidence/live/heartbeat.jsonl` ({len(hb)} บรรทัด · จบที่ `seq={hb[-1]['seq']}`, `phase={hb[-1]['phase']}`, `reason={hb[-1]['reason']}`)")
     w("- `evidence/live/timelapse/train.mp4` · `eval.mp4` · `frames/`\n")
     w("branch `main` · release `hw-final`: `adapter.tar.gz` (sha256 ตรงกับ `results/train/model-card.json`)\n")
-    w("branch `main` (ไฟล์ปิดงานจากเครื่องเราหลังลบเครื่อง):")
+    w("ไฟล์ปิดงานจากเครื่องเราหลังลบเครื่อง: อยู่บน `main` ที่ `hw/evidence/live/` และบน `evidence-live` ที่ `evidence/live/` (ขั้นที่ 7 ข้อ 6):")
     w("- `hw/evidence/live/instances_empty.txt` (ผล `Sandbox.list` · `modal app list` · `modal container list` หลังลบ)")
     w("- `hw/evidence/live/modal_billing.csv` (แทน `vast_billing.csv`)")
     w("- `hw/evidence/live/modal_backcheck.mp4` (แทน `vast_backcheck.mp4`)")
