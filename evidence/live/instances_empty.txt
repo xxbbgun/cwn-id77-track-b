@@ -1,0 +1,24 @@
+2026-12-19T01:50:06Z modal sandbox list after terminate
+terminated: sb-GPqceDBym4vg8LZ2tiKDLl (label hw-77b-vhimlv)
+running sandboxes in app hw-77b-vhimlv: 0
+
+$ modal app list
+Apps
+                                                                                
+                              Descript                      Created    Stopped  
+  App ID                      ion        State      Tasks   at         at       
+ ────────────────────────────────────────────────────────────────────────────── 
+  ap-kfbAORKilXxeDAV2I8lQOE   hw-77b-v   deployed   1       2026-12-            
+                              himlv                         19 07:06            
+                                                            +07
+
+$ modal container list
+Active Containers in environment: 
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Container ID                  ┃ App ID                    ┃ App Name ┃ Start Time ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━┩
+└───────────────────────────────┴───────────────────────────┴──────────┴────────────┘
+
+2026-12-19T01:59:02Z recheck
+$ modal app list  -> ap-kfbAORKilXxeDAV2I8lQOE hw-77b-vhimlv deployed Tasks 0
+$ modal container list -> (empty)
