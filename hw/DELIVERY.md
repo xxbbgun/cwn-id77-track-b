@@ -1,6 +1,6 @@
 # DELIVERY · StormEye (แทร็ก B ข้อ 6)
 
-ผู้จัดทำ: `<ชื่อ> <นามสกุล>` · รหัสพนักงาน `<รหัสพนักงาน>` · เลขผู้สอบ 77 · ป้ายเครื่อง `hw-77b-vhimlv`
+ผู้จัดทำ: กันติชา ศรีสุพรรณทอง · รหัสพนักงาน 33841 · เลขผู้สอบ 77 · ป้ายเครื่อง `hw-77b-vhimlv`
 อ้างอิง: [USER-STORIES](docs/USER-STORIES.md) · [REQUIREMENTS](docs/REQUIREMENTS.md) · [DESIGN](docs/DESIGN.md) · [PLAN](plan/PLAN.md) · [TEST-PLAN](test/TEST-PLAN.md) · [TEST-REPORT](test/TEST-REPORT.md) · [PLAN-REVIEW](test/PLAN-REVIEW.md)
 
 > **สถานะ: ฉบับร่าง (19 ธ.ค. 2569)** · ส่วนของเว็บโหมดจำลองมีผลแล้ว · ส่วน GPU (Modal 2 GPU) ยังไม่ได้รัน · ช่อง `TODO(<ไฟล์>)` คือค่าที่จะเติมจากไฟล์นั้น · กำหนดส่ง **2026-12-20 18:00**
