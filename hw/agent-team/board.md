@@ -13,7 +13,7 @@
 | B06 | API routes | claude-code | `cbe363c` | – | ✅ |
 | B07 | Web pages + testid | claude-code | `cbe363c` (UI in `c3d58fb`) | – | ✅ |
 | B08 | prepare_data + split | claude-code | `cbe363c` | – | ✅ K6 self-check OK (dry-run) |
-| B09 | train LoRA DDP + val | claude-code | `cbe363c` + `9636787` | **CHANGES_REQUESTED** · awaiting decision from the train_lora owner | 🟡 GPU run pending |
+| B09 | train LoRA DDP + val | claude-code | `cbe363c` + `9636787` | **CHANGES_REQUESTED** · #2 and #3 fixed · #1 not needed with the default settings | 🟡 GPU run pending |
 | B10 | Serving vLLM + NGINX | claude-code | `cbe363c` | – | ✅ code · GPU pending |
 | B11 | eval + loadgen + failover + dashboard | claude-code | `cbe363c` + `6064f65` | – | ✅ rehearsed against mock |
 | B12 | Integration in mock mode | claude-code | `cbe363c` | – | ✅ fresh clone health 65 s |

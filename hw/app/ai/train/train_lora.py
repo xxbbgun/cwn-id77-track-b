@@ -158,6 +158,8 @@ def main():
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--lora-alpha", type=int, default=32)
     ap.add_argument("--max-train-minutes", type=float, default=35.0)
+    ap.add_argument("--hard-limit-minutes", type=float, default=55.0,
+                    help="after the time guard fires, skip the last val pass if it would end past this (a checkpoint must already exist)")
     ap.add_argument("--eval-batch", type=int, default=16)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -173,6 +175,8 @@ def main():
     random.seed(SEED); torch.manual_seed(SEED); torch.cuda.manual_seed_all(SEED)
     import numpy as np
     np.random.seed(SEED % (2 ** 32))
+    import transformers
+    transformers.set_seed(SEED)   # Codex B09 #3: framework-level seed as well
     t0 = time.time()
 
     from transformers import AutoProcessor, Qwen3VLForConditionalGeneration, get_cosine_schedule_with_warmup
@@ -216,6 +220,7 @@ def main():
         "gpus": world, "max_tokens": MAX_TOKENS, "train_rows": len(train_rows), "val_rows": len(val_rows),
         "steps_per_epoch": steps_per_epoch, "total_steps": total_steps, "max_train_minutes": a.max_train_minutes,
         "dtype": str(dtype), "dry_run": a.dry_run, "selected_checkpoint": None, "started_utc": ts(),
+        "hard_limit_minutes": a.hard_limit_minutes, "skipped_final_eval": False,
         "versions": {"torch": torch.__version__, "transformers": __import__("transformers").__version__, "peft": __import__("peft").__version__},
     }
     if rank == 0:
@@ -227,6 +232,7 @@ def main():
         json.dump(cfg, open(os.path.join(a.results_dir, "train-config.json"), "w"), indent=2)
 
     best, step, stop = -1.0, 0, False
+    timed_out, last_eval_s = False, 0.0
     rng = random.Random(SEED)
     ddp.train()
     epoch = 0
@@ -263,9 +269,28 @@ def main():
                 dist.all_reduce(over)
             if step >= total_steps or int(over.item()) > 0:
                 stop = True
+                timed_out = int(over.item()) > 0
                 break
         epoch += 1
+        # Codex B09 #2: once the time guard fired, a full val pass could push the run past the hard limit.
+        # Skip it only if a checkpoint already exists; rank 0 decides (it holds `best`) and broadcasts.
+        skip = 0
+        if stop and timed_out:
+            if rank == 0:
+                end_min = (time.time() - t0 + last_eval_s) / 60
+                skip = 1 if (best >= 0 and end_min > a.hard_limit_minutes) else 0
+            if world > 1:
+                st = torch.tensor([skip], device=device)
+                dist.broadcast(st, 0)
+                skip = int(st.item())
+        if skip:
+            if rank == 0:
+                cfg["skipped_final_eval"] = True
+                print(f"[epoch {epoch}] time guard: skip final val (last val took {last_eval_s / 60:.1f} min) · keep {cfg['selected_checkpoint']}", flush=True)
+            break
+        te = time.time()
         vloss, vf1 = evaluate(model, processor, val_rows, collate, device, a.eval_batch, world, rank)
+        last_eval_s = time.time() - te
         if rank == 0:
             vw.writerow([TAG, ts(), f"{step / steps_per_epoch:.4f}", step, f"{vloss:.5f}", f"{vf1:.3f}"]); vl.flush()
             print(f"[epoch {epoch}] step {step} val_loss {vloss:.4f} val_f1_damaged {vf1:.3f} elapsed {(time.time() - t0) / 60:.1f} min", flush=True)

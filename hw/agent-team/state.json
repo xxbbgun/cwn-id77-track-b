@@ -54,9 +54,9 @@
       "review": "CHANGES_REQUESTED -> #2 accepted and fixed, #1 #3 rejected with reason · E2E 48/48"
     },
     "B09": {
-      "status": "code done, GPU run pending",
+      "status": "code done · CPU dry-run pass · GPU run pending",
       "commit": "cbe363c+9636787",
-      "review": "CHANGES_REQUESTED -> pending owner decision"
+      "review": "CHANGES_REQUESTED -> #2 #3 fixed, #1 not needed with defaults, #4 #5 tested on GPU setup"
     },
     "B11": {
       "status": "done",

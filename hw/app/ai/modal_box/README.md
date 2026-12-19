@@ -19,10 +19,10 @@
 | รายการ | ค่า | เหตุผล |
 |---|---|---|
 | GPU | `L40S:2` (48 GB × 2) · เปลี่ยนได้ด้วย `MODAL_GPU=A100-40GB:2` เป็นต้น | Qwen3-VL-2B + LoRA (bf16 · batch 4/GPU · gradient checkpointing) ใช้หน่วยความจำไม่ถึง 20 GB แต่ L40S เร็วกว่า L4/A10G มาก ทำให้เทรนจบในกรอบ 35 นาทีของ time guard และได้ capacity ของ c2/c3 สูง · แทร็ก A ใช้รุ่นนี้ผ่านมาแล้ว |
-| CPU / RAM | 16 core · 64 GiB (`MODAL_CPU` · `MODAL_MEMORY_MB`) | vLLM 2 ตัว + loadgen ถึง 512 users + DataLoader ของการเทรน |
+| CPU / RAM | ค่า default 16 core · 64 GiB · **รอบจริงใช้ 8 core · 32 GiB** (`MODAL_CPU=8 MODAL_MEMORY_MB=32768`) เพื่อประหยัดเครดิต | โมเดล 2B ใช้ RAM ไม่มาก · vLLM 2 ตัว + loadgen (async) + collate ของการเทรน 2 rank |
 | image | `nvidia/cuda:12.8.1-devel-ubuntu22.04` + Python 3.12 + `vllm>=0.11.0` (`MODAL_VLLM`) + `peft` `accelerate` `pyarrow` `pillow` `numpy` `matplotlib` `requests` `aiohttp` `huggingface_hub` · apt: `nginx git curl ffmpeg unzip procps psmisc` | vLLM รองรับ Qwen3-VL ตั้งแต่ 0.11 และติดตั้ง torch/transformers รุ่นที่เข้ากันมาเอง (train ใช้ torch ชุดเดียวกัน) · CUDA 12.8 devel ตามตัวอย่าง vLLM ของ Modal (มี nvcc ให้ flashinfer) |
 | HF cache | `Qwen/Qwen3-VL-2B-Instruct` ถูกดาวน์โหลดลง image ตอน build | build ทำบน CPU ก่อนมีเครื่อง GPU จึงไม่เสียเวลา GPU กับการโหลด ~4.5 GB · ไม่ตั้ง `HF_HUB_OFFLINE` ตามแผน |
-| อายุสูงสุด | 8 ชั่วโมง (`MODAL_TIMEOUT_H`) | กันลืมลบเครื่อง |
+| อายุสูงสุด | ค่า default 8 ชั่วโมง · **รอบจริงใช้ 3** (`MODAL_TIMEOUT_H=3`) | กันลืมลบเครื่องและกันเครดิตหมด (Runbook ใช้ราว 2–2.3 ชม.) |
 | ค่าใช้จ่ายโดยประมาณ | ≈ `$5.25/ชม.` (GPU `$3.98` + CPU `$0.76` + RAM `$0.51` ตามบิลจริงของแทร็ก A) × ~3 ชม. ≈ `$16` | |
 
 ## สิ่งที่ต่างจาก Vast.ai (ต้องเขียนบอกใน DELIVERY และ cost.md)
@@ -60,6 +60,7 @@ python hw/app/dashboard/login_modal.py        # เก็บ storage state ไ�
 
 ```bash
 B="python hw/app/ai/modal_box/box.py"
+export MODAL_CPU=8 MODAL_MEMORY_MB=32768 MODAL_TIMEOUT_H=3   # ประหยัดเครดิต · GPU ยังเป็น L40S:2
 $B up && $B boot                               # สร้างเครื่อง → recorder ทำงานก่อน → ต้องเห็น cuda True 2
 $B info ~/.hw77b/modal_instance_start.json
 $B put ~/.hw77b/modal_instance_start.json ~/evidence/evidence/live/modal_instance_start.json
